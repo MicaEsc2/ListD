@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Document</title>
+</head>
+<body>
+
+  <label  for="dirs">Directores:</label>
+  <input id="dirs" list="list_dirs" name="director" />
+  <datalist id="list_dirs" ></datalist>
+  
+  <br>
+
+  <label for="pelis">Películas:</label>
+  <select id="pelis" oninput="actualizar_cartel(this.selectedIndex)"></select>
+
+  <br>
+
+  <img id="cartel" width="100" src="favicon.png" >
+
+
+<script src="cine.js"></script>
+    
+
+</body>
+</html>
