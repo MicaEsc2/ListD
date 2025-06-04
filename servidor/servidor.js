@@ -7,7 +7,7 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 
 const MAX_DIRECTORES = 25; // maximo número de respuestas de base de datos
-const MAX_PELICULAS  = 10;
+const MAX_PELICULAS  = 25;
 
 require('dotenv').config();
 const USUARIO = process.env.USUARIO_BD;
