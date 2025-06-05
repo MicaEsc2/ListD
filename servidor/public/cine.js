@@ -1,18 +1,4 @@
 
-  // Control del cajetín del nombre de director
-  // Solo cuando se seleccione uno de los directores del datalist, se piden sus películas
-  document.getElementById("dirs")
-    .addEventListener("input", function(event){
-          // cualquier letra en el cajetin provoca consulta de directores y actualización del datalist
-          buscar_directores(this); 
-          if(event.inputType == "insertReplacementText" || event.inputType == null) {
-            // cuando se escoge un director del datalist, entonces se buscan sus películas
-            buscar_peliculas(this); 
-      }
-  })
-
-
-
   // Busca todos los directores cuyo nombre encaje con la expresión regular asociada
   // a los caracteres introducidos en el cajetín de nombre de director
   async function buscar_directores(target) {
@@ -46,11 +32,16 @@
   /*************************************************************/
   // petición al servidor de las película de un director.
   async function pedir_peliculas(director) {
-
-    /******** CODIGO A DESARROLLAR **********/
-
+    const URL = "peliculas?director=" + encodeURIComponent(director);
+    try {
+      const respuesta = await fetch(URL);
+      return await respuesta.json();
+    } catch (error) {
+      console.error("Error al pedir películas,", error);
+      return { pelis: [] };
+    }
   }
-  /*************************************************************/
+
 
 
 
@@ -111,4 +102,57 @@
       document.getElementById("cartel").setAttribute("width","400");
       document.getElementById("cartel").setAttribute("src", peliculasJSON.pelis[i].poster)
     }
+  }
+
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.location.pathname.includes("search.html")) {
+      buscarPeliculas();
+    }
+  });
+
+  async function buscarPeliculas() {
+    const params = new URLSearchParams(window.location.search);
+    const titulo = params.get('titulo');
+
+    try {
+      const res = await fetch(`/buscar?titulo=${encodeURIComponent(titulo)}`);
+      const peliculas = await res.json();
+
+      const contenedor = document.getElementById('resultados');
+      contenedor.innerHTML = "";
+
+      if (peliculas.length === 0) {
+        contenedor.innerText = "No se encontraron resultados.";
+        return;
+      }
+
+      peliculas.forEach(peli => {
+        const div = document.createElement('div');
+        div.className = "pelicula";
+
+        const img = document.createElement('img');
+        img.src = peli.poster || "placeholder.png"; //en caso de que no haya poster, se muestra placeholder
+        img.alt = peli.title;
+        img.onerror = function() {
+          this.onerror = null;
+          this.src = 'placeholder.png'; //si hay error de carga, por URL incorrecta, se muestra placeholder
+        };
+        img.width = 100;
+
+        const info = document.createElement('div');
+        info.innerHTML = `<strong>${peli.title}</strong><br>
+                          Dirigido por: <strong>${peli.directors?.join(', ') || 'Desconocido'}</strong><br>
+                          Año: <strong>${peli.year || 'Desconocido'}</strong>`;
+
+        div.appendChild(img);
+        div.appendChild(info);
+        contenedor.appendChild(div);
+      });
+    } catch (err) {
+      if (window.location.pathname.includes("search.html")) {
+        console.error(err);
+        document.getElementById('resultados').innerText = "Error al buscar.";
+    }}
+
   }

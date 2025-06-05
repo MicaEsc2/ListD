@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -15,7 +15,7 @@
     <a href="index.html">ListD</a>
 
     <div class="nav-buscar">
-      <input type="text" placeholder="Buscar..." id="search-input">
+      <input type="text" placeholder="Buscar..." id="busqueda">
       <i class="fa-solid fa-magnifying-glass"></i>
     </div>
 
@@ -33,27 +33,20 @@
 
 
   <footer>
-    <p>© 2023 MicAdri</p>
+    <p>© 2025 MicAdri</p>
     <p>Todos los derechos reservados</p>
-    <p>Contacto: <a href="
-
-
-  <label  for="dirs">Directores:</label>
-  <input id="dirs" list="list_dirs" name="director" />
-  <datalist id="list_dirs" ></datalist>
-  
-  <br>
-
-  <label for="pelis">Películas:</label>
-  <select id="pelis" oninput="actualizar_cartel(this.selectedIndex)"></select>
-
-  <br>
-
-  <img id="cartel" width="100" src="favicon.png" >
-
+    <p>Contacto: <a href="mailto:contacto@gmail.com">contacto@gmail.com</a></p>
 
 <script src="cine.js"></script>
-    
+
+<script>
+  document.getElementById('busqueda').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      const query = encodeURIComponent(this.value);
+      window.location.href = `search.html?titulo=${query}`;
+    }
+  });
+</script>
 
 </body>
 </html>

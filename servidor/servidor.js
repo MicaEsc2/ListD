@@ -6,8 +6,8 @@ const bodyParser = require('body-parser');
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 
-const MAX_DIRECTORES = 25; // maximo número de respuestas de base de datos
-const MAX_PELICULAS  = 25;
+const MAX_DIRECTORES = 45; // maximo número de respuestas de base de datos
+const MAX_PELICULAS  = 45;
 
 require('dotenv').config();
 const USUARIO = process.env.USUARIO_BD;
@@ -100,11 +100,33 @@ async function getDirectores(client, regexp_nombre) {
 // - cliente: cliente MongoDB
 // - director: nombre  del director
 async function getPeliculas(client, director) {
+  try {
+    const peliculas = await client.db("sample_mflix").collection("movies")
+      .find({ directors: director })
+      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1 })
+      .limit(MAX_PELICULAS)
+      .toArray();
 
-  /******** CODIGO A DESARROLLAR *************/
-
+    return peliculas;
+  } catch (err) {
+    console.error("Error pidiento delículas de ", director, ",", err);
+    return [];
+  }
 }
-/************************************************************* */
+ 
+//añadimos la ruta y queri para la búsqueda de películas mediante la barra de búsqueda en la página principal
+app.get('/buscar', async (req, res) => {
+  const titulo = req.query.titulo;
+  try {
+    await client.connect();
+    const peliculas = await client.db("sample_mflix").collection("movies")
+      .find({ title: { $regex: titulo, $options: 'i' } })
+      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1 })
+      .limit(MAX_PELICULAS)
+      .toArray();
 
-
-
+    res.json(peliculas);
+  } catch (err) {
+    console.error(err);
+  }
+});
