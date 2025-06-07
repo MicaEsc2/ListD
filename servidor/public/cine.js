@@ -111,48 +111,66 @@
     }
   });
 
-  async function buscarPeliculas() {
-    const params = new URLSearchParams(window.location.search);
-    const titulo = params.get('titulo');
+async function buscarPeliculas() {
+  const params = new URLSearchParams(window.location.search);
+  const titulo = params.get('titulo');
 
-    try {
-      const res = await fetch(`/buscar?titulo=${encodeURIComponent(titulo)}`);
-      const peliculas = await res.json();
+  try {
+    const res = await fetch(`/buscar?titulo=${encodeURIComponent(titulo)}`);
+    const peliculas = await res.json();
 
-      const contenedor = document.getElementById('resultados');
-      contenedor.innerHTML = "";
+    const contenedor = document.getElementById('resultados');
+    contenedor.innerHTML = "";
 
-      if (peliculas.length === 0) {
-        contenedor.innerText = "No se encontraron resultados.";
-        return;
-      }
+    if (peliculas.length === 0) {
+      contenedor.innerText = "No se encontraron resultados.";
+      return;
+    }
 
-      peliculas.forEach(peli => {
-        const div = document.createElement('div');
-        div.className = "pelicula";
+    peliculas.forEach(peli => {
+      const div = document.createElement('div');
+      div.className = "resultado";
 
-        const img = document.createElement('img');
-        img.src = peli.poster || "placeholder.png"; //en caso de que no haya poster, se muestra placeholder
-        img.alt = peli.title;
-        img.onerror = function() {
-          this.onerror = null;
-          this.src = 'placeholder.png'; //si hay error de carga, por URL incorrecta, se muestra placeholder
-        };
-        img.width = 100;
+      const img = document.createElement('img');
+      img.src = peli.poster || "placeholder.png";
+      img.alt = peli.title;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = 'placeholder.png';
+      };
 
-        const info = document.createElement('div');
-        info.innerHTML = `<strong>${peli.title}</strong><br>
-                          Dirigido por: <strong>${peli.directors?.join(', ') || 'Desconocido'}</strong><br>
-                          Año: <strong>${peli.year || 'Desconocido'}</strong>`;
+      const info = document.createElement('div');
+      info.className = "resultado-info";
+      info.innerHTML = `
+        <h2>${peli.title}<span class="anyo"> (${peli.year || 'Desconocido'})</span></h2>
+        <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
+      `;
 
-        div.appendChild(img);
-        div.appendChild(info);
-        contenedor.appendChild(div);
-      });
-    } catch (err) {
-      if (window.location.pathname.includes("search.html")) {
-        console.error(err);
-        document.getElementById('resultados').innerText = "Error al buscar.";
-    }}
+      const acciones = document.createElement('div');
+      acciones.className = "resultado-acciones";
 
+      const iconoWatchlist = document.createElement('img');
+      iconoWatchlist.src = 'watchlist.png';
+      iconoWatchlist.className = 'icono';
+
+      const iconoLista = document.createElement('img');
+      iconoLista.src = 'savelist.png';
+      iconoLista.className = 'icono';
+
+
+      acciones.appendChild(iconoWatchlist);
+      acciones.appendChild(iconoLista);
+
+      div.appendChild(img);
+      div.appendChild(info);
+      div.appendChild(acciones);
+
+      contenedor.appendChild(div);
+    });
+  } catch (err) {
+    console.error(err);
+    if (window.location.pathname.includes("search.html")) {
+      document.getElementById('resultados').innerText = "Error al buscar.";
+    }
   }
+}
