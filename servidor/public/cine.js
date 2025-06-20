@@ -174,3 +174,6 @@ async function buscarPeliculas() {
     }
   }
 }
+
+// codigo peliculas destacadas
+

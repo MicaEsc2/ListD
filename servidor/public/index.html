@@ -1,52 +1,162 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="icon" href="img/favicon.png" type="image/png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="style.css">
-  <title>Document</title>
+  <link rel="stylesheet" href="index_style.css">
+  <title>ListD</title>
 </head>
+
 <body>
 
   <div class="nav">
-    <a href="index.html">ListD</a>
+    <a href="index.html">
+      <img src="img/ListD.png" alt="ListD" class="logo">
+    </a>
 
-    <div class="nav-buscar">
-      <input type="text" placeholder="Buscar..." id="busqueda">
-      <i class="fa-solid fa-magnifying-glass"></i>
-    </div>
+    <input type="text" placeholder="Buscar..." id="busqueda">
+
 
     <div class="nav-icons">
-      <i class="fa-solid fa-house"></i>
-      <i class="fa-solid fa-user"></i>
+      <a href="index.html"><i class="fa-solid fa-house"></i></a>
+      <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
     </div>
-    
+
   </div>
   <div class="main-content">
-    <p>Disfruta de peliculas y compartelas con tus amigos</p>
+    <p>Disfruta de peliculas, <br>guarda tus favoritas<br> y comprtelas con tus amigos</p>
+    <button id="abrir-registro">Registrarse</button>
 
-    <button>Inicia Sesión</button>
+    <div id="portada">
+      <img id="portada" src="img/peli.jpg.avif" alt="Película famosa">
+    </div>
+
+    <!--
+    <div id="ultimas">
+      <h2>Últimas y Virales</h2>
+      <div id="galeria" style="display: flex; flex-wrap: wrap; gap: 1rem;"></div>
+    </div> -->
+
+
   </div>
 
-
-  <footer>
-    <p>© 2025 MicAdri</p>
-    <p>Todos los derechos reservados</p>
+  <!-- Footer -->
+  <footer class="footer">
+    <p>ListD es un proyecto de MicAdri</p>
+    <p>Creado para el curso de Full Stack Web Developer</p>
+    <p>Fecha de lanzamiento: 2025 | Versión: 1.0</p>
+    <p>© 2025 MicAdri - Todos los derechos reservados</p>
+    <p>Este sitio web es un proyecto educativo y no está afiliado a ninguna empresa.</p>
     <p>Contacto: <a href="mailto:contacto@gmail.com">contacto@gmail.com</a></p>
+  </footer>
 
-<script src="cine.js"></script>
 
-<script>
-  document.getElementById('busqueda').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') {
-      const query = encodeURIComponent(this.value);
-      window.location.href = `search.html?titulo=${query}`;
+
+  <!-- Login PopUp -->
+  <div id="popup-login" class="popup oculto">
+    <div class="popup-contenido">
+      <span id="cerrar-login" class="cerrar">&times;</span>
+
+      <!-- LOGIN -->
+      <div id="form-login">
+        <h2>Iniciar Sesión</h2>
+        <form id="login-form">
+          <input type="email" name="mail" placeholder="Correo" required />
+          <input type="password" name="password" placeholder="Contraseña" required />
+          <p>¿No tienes cuenta? <a href="#" id="ir-a-registro">Regístrate aquí</a></p>
+          <p>¿Olvidaste tu contraseña? <a href="#">Recuperar</a></p>
+          <button type="submit">Iniciar Sesión</button>
+        </form>
+        <p id="login-error" style="color:red;"></p>
+      </div>
+
+      <!-- REGISTRO -->
+      <div id="form-registro" class="oculto">
+        <h2>Registrarse</h2>
+        <form id="registro-form">
+          <input type="text" name="username" placeholder="Nombre" required />
+          <input type="email" name="mail" placeholder="Correo" required />
+          <input type="password" name="password" placeholder="Contraseña" required />
+          <label><input type="checkbox" name="terminos" required /> Acepto los términos y condiciones</label>
+          <p>¿Ya tienes cuenta? <a href="#" id="ir-a-login">Inicia sesión</a></p>
+          <button type="submit">Registrarse</button>
+        </form>
+        <p id="registro-error" style="color:red;"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Usuario Logueado-->
+  <div id="usuario-logueado" class="oculto">
+    <h2>Bienvenido, <span id="nombre-usuario"></span></h2>
+    <button id="btn-logout">Cerrar sesión</button>
+    <div id="contenido-privado">
+      <!-- Aquí puedes poner las listas o íconos solo para usuarios -->
+      <p>Tu lista personalizada aparecerá aquí.</p>
+    </div>
+  </div>
+  
+  <script src="cine.js"></script>
+  <script src="login.js"></script>
+
+  <script>
+    document.getElementById('busqueda').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        const query = encodeURIComponent(this.value);
+        window.location.href = `search.html?titulo=${query}`;
+      }
+    });
+  </script>
+
+  <!--
+  <script>
+    async function cargarDestacadas() {
+      try {
+        const res = await fetch('/destacadas');
+        const pelis = await res.json();
+
+        if (pelis.length > 0) {
+          // Mostrar portada (la primera)
+          const portada = pelis[0];
+          document.getElementById("img-portada").src = portada.poster;
+
+          // Mostrar las demás películas
+          const galeria = document.getElementById("galeria");
+          pelis.slice(1).forEach(peli => {
+            const card = document.createElement("div");
+            card.style.width = "150px";
+            card.innerHTML = `
+            <img src="${peli.poster}" alt="${peli.title}" style="width: 100%; border-radius: 8px;">
+            <p><strong>${peli.title}</strong><br><small>${peli.year}</small></p>
+          `;
+            galeria.appendChild(card);
+          });
+        }
+      } catch (err) {
+        console.error("Error cargando destacadas:", err);
+      }
     }
-  });
-</script>
+
+    cargarDestacadas();
+  </script>-->
+
+  <script>
+    window.addEventListener('scroll', function () {
+      const nav = document.querySelector('.nav');
+      if (window.scrollY > 50) {
+        nav.style.backgroundColor = 'rgba(51, 51, 51, 0.9)';
+      } else {
+        nav.style.backgroundColor = 'rgba(51, 51, 51, 0.1)';
+      }
+    });
+  </script>
 
 </body>
+
 </html>
