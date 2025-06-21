@@ -271,6 +271,59 @@ app.post('/logout', (req, res) => {
   });
 });
 
+// Requiere autenticación previa
+app.post('/watchlist', async (req, res) => {
+  const user = req.session.usuario;
+  if (!user) return res.status(401).json({ error: 'No autenticado' });
+
+  const peli = req.body;
+  const db = client.db("sample_mflix");  // <-- aquí
+
+  try {
+    await db.collection('usuarios').updateOne(
+      { mail: user.mail },  // Mejor usar mail o id en lugar de nombre
+      { $addToSet: { watchlist: peli } }
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al añadir a watchlist' });
+  }
+});
+
+
+app.delete('/watchlist', async (req, res) => {
+  const user = req.session.usuario;
+  const titulo = req.query.title;
+  if (!user || !titulo) return res.status(400).json({ error: 'Datos faltantes' });
+
+  const db = client.db("sample_mflix");
+
+  try {
+    await db.collection('usuarios').updateOne(
+      { mail: user.mail },  // usar mail o id
+      { $pull: { watchlist: { title: titulo } } }
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al eliminar de watchlist' });
+  }
+});
+
+app.get('/watchlist', authMiddleware, async (req, res) => {
+  const user = req.session.usuario;
+  const db = client.db("sample_mflix");
+
+  try {
+    const usuario = await db.collection('usuarios').findOne(
+      { mail: user.mail },
+      { projection: { watchlist: 1, _id: 0 } }
+    );
+    res.json({ watchlist: usuario.watchlist || [] });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al obtener watchlist' });
+  }
+});
+
 
 // **IMPORTANTE:** arrancamos servidor y conectamos mongo SOLO UNA VEZ, para evitar errores EADDRINUSE y conexión múltiple
 async function start() {
