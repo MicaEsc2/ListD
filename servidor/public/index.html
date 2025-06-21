@@ -48,8 +48,6 @@
   <!-- Footer -->
   <footer class="footer">
     <p>ListD es un proyecto de MicAdri</p>
-    <p>Creado para el curso de Full Stack Web Developer</p>
-    <p>Fecha de lanzamiento: 2025 | Versión: 1.0</p>
     <p>© 2025 MicAdri - Todos los derechos reservados</p>
     <p>Este sitio web es un proyecto educativo y no está afiliado a ninguna empresa.</p>
     <p>Contacto: <a href="mailto:contacto@gmail.com">contacto@gmail.com</a></p>
@@ -96,10 +94,13 @@
   <div id="usuario-logueado" class="oculto">
     <h2>Bienvenido, <span id="nombre-usuario"></span></h2>
     <button id="btn-logout">Cerrar sesión</button>
-    <div id="contenido-privado">
-      <!-- Aquí puedes poner las listas o íconos solo para usuarios -->
-      <p>Tu lista personalizada aparecerá aquí.</p>
+  <div class="perfil-acciones">
+    <div id="btn-ver-watchlist" class="watchlist-toggle">
+      <img src="img/watchlist.png" class="watchlist-toggle-icon">
+      <span class="watchlist-toggle-text">Ver mi watchlist (no implementado)</span>
     </div>
+</div>
+
   </div>
   
   <script src="cine.js"></script>

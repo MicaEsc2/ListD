@@ -86,7 +86,7 @@
         actualizar_cartel(i)
       }          
     }
-    if (peliculasJSON.pelis.length==0) actualizar_cartel(-1); // no se pintará ningún cartel
+    if (peliculasJSON.pelis.length==0) actualizar_cartel(-1);
   }
 
 
@@ -212,13 +212,22 @@ async function buscarPeliculas() {
       textosavelist.className = 'savelist-text';
       textosavelist.innerText = 'Save to list';
 
-      //Añadir ambos al contenedor
-      contenedorTexto.appendChild(iconoWatchlist);
-      contenedorTexto.appendChild(textoWatchlist);
-      contenedorTexto.appendChild(iconoLista);
-      contenedorTexto.appendChild(textosavelist);
+      //bloque para Watchlist
+      const bloqueWatch = document.createElement('div');
+      bloqueWatch.className = 'icono-container';
+      bloqueWatch.appendChild(iconoWatchlist);
+      bloqueWatch.appendChild(textoWatchlist);
 
-      acciones.appendChild(contenedorTexto);
+      //bloque para Save to list
+      const bloqueSave = document.createElement('div');
+      bloqueSave.className = 'icono-container';
+      bloqueSave.appendChild(iconoLista);
+      bloqueSave.appendChild(textosavelist);
+
+      //Añadir ambos al contenedor
+      acciones.appendChild(bloqueWatch);
+      acciones.appendChild(bloqueSave);
+
 
       div.appendChild(img);
       div.appendChild(info);
@@ -233,5 +242,58 @@ async function buscarPeliculas() {
     }
   }
 }
+
+async function cargarWatchlist() {
+  try {
+    const res = await fetch('/watchlist', { credentials: 'include' });
+    if (!res.ok) throw new Error('No autorizado');
+    const { watchlist } = await res.json();
+
+    const cont = document.getElementById('mi-watchlist');
+    cont.innerHTML = '';
+
+    if (!watchlist.length) {
+      cont.innerHTML = '<p>No tienes películas en tu watchlist.</p>';
+      return;
+    }
+
+    watchlist.forEach(peli => {
+      const card = document.createElement('div');
+      card.className = 'resultado';
+
+      const img = document.createElement('img');
+      img.src = peli.poster || 'img/placeholder.png';
+      img.alt = peli.title;
+      img.onerror = () => img.src = 'img/placeholder.png';
+
+      const info = document.createElement('div');
+      info.className = 'resultado-info';
+      info.innerHTML = `
+        <h2>${peli.title}<span class="anyo"> (${peli.year||'--'})</span></h2>
+        <p>Dirigida por: ${peli.directors?.join(', ')||'Desconocido'}</p>
+      `;
+
+      // Opción de quitar de watchlist:
+      const acciones = document.createElement('div');
+      acciones.className = 'resultado-acciones';
+      const btnQuitar = document.createElement('button');
+      btnQuitar.textContent = 'Quitar';
+      btnQuitar.addEventListener('click', async () => {
+        await fetch(`/watchlist?title=${encodeURIComponent(peli.title)}`, {
+          method: 'DELETE', credentials: 'include'
+        });
+        cargarWatchlist(); // recarga
+      });
+      acciones.appendChild(btnQuitar);
+
+      card.append(img, info, acciones);
+      cont.appendChild(card);
+    });
+  } catch (err) {
+    console.error('Error cargando watchlist:', err);
+  }
+
+}
+
 // codigo peliculas destacadas
 
