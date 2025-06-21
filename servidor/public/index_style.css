@@ -19,7 +19,7 @@
   #portada img{
     width: 100%;    
     object-fit: cover; /* para que la imagen rellene sin deformarse */
-    border-radius: 0;  /* quita el borde redondeado para que cubra bien */
+    border-radius: 0;
   }
 .main-content > button {
     z-index: 2;

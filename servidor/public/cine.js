@@ -132,11 +132,11 @@ async function buscarPeliculas() {
       div.className = "resultado";
 
       const img = document.createElement('img');
-      img.src = peli.poster || "placeholder.png";
+      img.src = peli.poster || "img/placeholder.png";
       img.alt = peli.title;
       img.onerror = function () {
         this.onerror = null;
-        this.src = 'placeholder.png';
+        this.src = 'img/placeholder.png';
       };
 
       const info = document.createElement('div');
@@ -150,11 +150,11 @@ async function buscarPeliculas() {
       acciones.className = "resultado-acciones";
 
       const iconoWatchlist = document.createElement('img');
-      iconoWatchlist.src = 'watchlist.png';
+      iconoWatchlist.src = 'img/watchlist.png';
       iconoWatchlist.className = 'icono';
 
       const iconoLista = document.createElement('img');
-      iconoLista.src = 'savelist.png';
+      iconoLista.src = 'img/savelist.png';
       iconoLista.className = 'icono';
 
 
