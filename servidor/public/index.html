@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="img/favicon.png" type="image/png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="index_style.css">
   <title>ListD</title>
@@ -16,31 +17,147 @@
 
   <div class="nav">
     <a href="index.html">
-      <img src="img/ListD.png" alt="ListD" class="logo">
+      <img src="img/ListD.png" alt="ListD" style="height: 80px; width: auto;" class="logo">
     </a>
-
+    <label for="busqueda" class="oculto">Buscar</label>
     <input type="text" placeholder="Buscar..." id="busqueda">
 
 
     <div class="nav-icons">
       <a href="index.html"><i class="fa-solid fa-house"></i></a>
       <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
+
+      <div class="oculto nav-icons" id="nav-usuario">
+        <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
+          <i class="fas fa-film"></i>
+        </a>
+        <div class="perfil-dropdown">
+          <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil"
+            style="border-radius: 50%; cursor: pointer;">
+          <div id="menu-perfil" class="menu-perfil oculto">
+            <a href="profile.html">Perfil</a>
+            <a href="settings.html">Configuración</a>
+            <a href="#" id="cerrar-sesion">Cerrar sesión</a>
+          </div>
+        </div>
+      </div>
     </div>
+
+
 
   </div>
   <div class="main-content">
-    <p>Disfruta de peliculas, <br>guarda tus favoritas<br> y comprtelas con tus amigos</p>
-    <button id="abrir-registro">Registrarse</button>
+    <!-- Contenido principal PÚBLICO -->
 
-    <div id="portada">
-      <img id="portada" src="img/peli.jpg.avif" alt="Película famosa">
+    <div id="public-content">
+      <div id="portada">
+        <img id="img-portada" src="img/peli.jpg.avif" loading="lazy" alt="Película famosa">
+        <div id="texto-portada">
+          <p>Disfruta de películas,<br> guarda tus favoritas<br> y compártelas con tus amigos</p>
+          <button id="abrir-registro">Regístrate</button>
+        </div>
+      </div>
+
+
+      <div id="info-list">
+        <div class="info-container">
+          <h2>¿Qué es <span>ListD</span>?</h2>
+          <p>
+            <strong>ListD</strong> es una aplicación web pensada para los amantes del cine y las series.
+            Te permite guardar tus películas favoritas, organizarlas en listas personalizadas y compartir tus gustos con
+            tus amigos.
+            Todo desde una plataforma sencilla, intuitiva y accesible.
+          </p>
+
+          <p>
+            Imagina tener tus películas preferidas siempre a mano, clasificadas como quieras: "Por ver", "Favoritas",
+            "Recomendadas por amigos", o incluso "Peores películas que he visto".
+            En <strong>ListD</strong> tú decides cómo organizar tus historias.
+          </p>
+        </div>
+
+        <div class="info-container">
+          <h3>¿Quién ha creado esta app?</h3>
+          <p>
+            Este proyecto ha sido desarrollado por dos estudiantes del <strong>Grado en Tecnología Digital y
+              Multimedia</strong>
+            de la <strong>Universitat Politècnica de València (UPV)</strong>, como parte de la asignatura
+            <em>Frameworks Web</em>.
+          </p>
+
+          <p>
+            Aunque es un proyecto académico, lo hemos diseñado con mucha ilusión y con visión de futuro. Queremos que
+            <strong>ListD</strong> crezca y mejore continuamente.
+          </p>
+        </div>
+
+        <div class="info-container">
+          <h3>¿Qué se puede hacer?</h3>
+          <p>
+            <ul class="fa-ul">
+              <li><i class="fas fa-bookmark fa-li"></i>Guardar películas en listas privadas o públicas.</li>
+              <li><i class="fas fa-share-alt fa-li"></i>Compartir tus listas con otros usuarios.</li>
+              <li><i class="fas fa-star fa-li"></i>Descubrir películas populares y ver qué opinan otros.</li>
+              <li><i class="fas fa-user fa-li"></i>Personalizar tu perfil y seguir a otros cinéfilos.</li>
+            </ul>            
+          </p>
+        </div>
+
+        <div class="info-container">
+          <h3>¿Qué vendrá próximamente?</h3>
+          <p>
+            Tenemos muchas ideas para seguir mejorando <strong>ListD</strong>:
+          </p>
+          <ul class="fa-ul">
+            <li><i class="fas fa-magic fa-li"></i>Recomendaciones automáticas según tus gustos.</li>
+            <li><i class="fas fa-tv fa-li"></i>Integración con plataformas de streaming.</li>
+            <li><i class="fas fa-star-half-alt fa-li"></i>Sistema de valoraciones y reseñas.</li>
+            <li><i class="fas fa-moon fa-li"></i>Modo oscuro y más personalización del perfil.</li>
+          </ul>
+          
+
+          <p>
+            Para empezar a usar todas estas funciones solo necesitas <a href="#popup-login" class="link-login">iniciar
+              sesión</a> o <a href="#popup-login" class="link-register">registrarte</a>.
+            ¡Es gratis y en menos de un minuto estarás guardando tus pelis favoritas!
+          </p>
+        </div>
+
+      </div>
     </div>
+  </div>
 
-    <!--
-    <div id="ultimas">
-      <h2>Últimas y Virales</h2>
-      <div id="galeria" style="display: flex; flex-wrap: wrap; gap: 1rem;"></div>
-    </div> -->
+  <!-- Contenido principal PRIVADO -->
+  <div id="users-content" class="oculto">
+    <h2>¡Bienvenid@ de nuev@ <span id="nombre-usuario"></span>!</h2>
+    <section id="inicio-usuario" class="oculto">
+      <h2>Mis Watchlists <i class="fas fa-film"></i></h2>
+
+      <div id="watchlists-contenedor" class="lista-watchlists">
+        <!-- aquí las watchlists del usuario js -->
+      </div>
+
+      <hr>
+    </section>
+
+    <section id="recomendaciones-usuario">
+      <h2>Recomendados para ti <i class="fa-regular fa-face-grin-stars"></i></h2>
+      <div id="contenedor-recomendaciones">
+        <!-- JS insertará recomendaciones personalizadas -->
+      </div>
+    </section>
+
+    <hr>
+
+    <section id="historial-reciente">
+      <h2>Recientemente visto <i class="fa-solid fa-stopwatch"></i></h2>
+      <div id="contenedor-historial">
+        <!-- JS insertará historial reciente -->
+      </div>
+    </section>
+    </section>
+  </div>
+
 
 
   </div>
@@ -58,7 +175,7 @@
   <!-- Login PopUp -->
   <div id="popup-login" class="popup oculto">
     <div class="popup-contenido">
-      <span id="cerrar-login" class="cerrar">&times;</span>
+      <span id="cerrar-login" class="cerrar" aria-label="Cerrar Login">&times;</span>
 
       <!-- LOGIN -->
       <div id="form-login">
@@ -80,7 +197,8 @@
           <input type="text" name="username" placeholder="Nombre" required />
           <input type="email" name="mail" placeholder="Correo" required />
           <input type="password" name="password" placeholder="Contraseña" required />
-          <label><input type="checkbox" name="terminos" required /> Acepto los términos y condiciones</label>
+          <label style="display: flex; align-items: center; white-space: nowrap;"><input type="checkbox" name="terminos"
+              required />&nbsp;Acepto los términos y condiciones</label>
           <p>¿Ya tienes cuenta? <a href="#" id="ir-a-login">Inicia sesión</a></p>
           <button type="submit">Registrarse</button>
         </form>
@@ -90,7 +208,7 @@
     </div>
   </div>
 
-  <!-- Usuario Logueado-->
+  <!-- Usuario Logueado
   <div id="usuario-logueado" class="oculto">
     <h2>Bienvenido, <span id="nombre-usuario"></span></h2>
     <button id="btn-logout">Cerrar sesión</button>
@@ -99,12 +217,14 @@
       <img src="img/watchlist.png" class="watchlist-toggle-icon">
       <span class="watchlist-toggle-text">Ver mi watchlist (no implementado)</span>
     </div>
-</div>
+</div>-->
 
   </div>
-  
+
+  <script src="login.js" defer></script>
+  <script src="watchlist.js"></script>
   <script src="cine.js"></script>
-  <script src="login.js"></script>
+
 
   <script>
     document.getElementById('busqueda').addEventListener('keydown', function (e) {
@@ -150,12 +270,9 @@
   <script>
     window.addEventListener('scroll', function () {
       const nav = document.querySelector('.nav');
-      if (window.scrollY > 50) {
-        nav.style.backgroundColor = 'rgba(51, 51, 51, 0.9)';
-      } else {
-        nav.style.backgroundColor = 'rgba(51, 51, 51, 0.1)';
-      }
+      nav.classList.toggle('scroll-activo', window.scrollY > 50);
     });
+
   </script>
 
 </body>

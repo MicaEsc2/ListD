@@ -1,6 +1,10 @@
 const express = require('express');
 const session = require('express-session');
 
+const multer = require('multer');
+const fs = require('fs');          
+const path = require('path');
+
 const app = express();
 const fileServerMiddleware = express.static('public');
 
@@ -8,9 +12,9 @@ const bodyParser = require('body-parser');
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 
-/////////
-//  configurarar sesión 
-
+/**************************************************************
+ *                  CONFIGURACIÓN DE LA SESIÓN               *
+ **************************************************************/
 app.use(session({
   secret: 'un-secreto-muy-seguro-cambia-esto', // cambia por un string fuerte y privado
   resave: false,
@@ -20,12 +24,32 @@ app.use(session({
     sameSite: 'lax', // o 'none' si usas CORS
     maxAge: 24 * 60 * 60 * 1000
   }
-})); 
-/////////
+}));
 
+/**************************************************************
+ *                  CONFIGURACIÓN DE MULTER                   *
+ **************************************************************/
+// Almacenamiento de archivos
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, 'public/uploads/'),
+  filename: (req, file, cb)  => {
+    const ext = path.extname(file.originalname);
+    const filename = Date.now() + '-' + file.fieldname + ext; // nombre único
+    cb(null, filename); // Guardar con timestamp y nombre de campo
+  }
+});
+
+const uploadMiddleware = multer({ storage: storage }).single('foto'); // 'fotoPerfil' es el nombre del campo del formulario
+
+/**************************************************************
+ *                      CONSTANTES                            *
+ **************************************************************/
 const MAX_DIRECTORES = 45; // maximo número de respuestas de base de datos
 const MAX_PELICULAS  = 45;
 
+/**************************************************************
+ *                      VARIABLES DE ENTORNO                  *
+ **************************************************************/
 require('dotenv').config();
 const USUARIO = process.env.USUARIO_BD;
 const CLAVE   = process.env.CLAVE_BD;
@@ -35,6 +59,9 @@ console.log("USUARIO", USUARIO);
 console.log("CLAVE", CLAVE);
 console.log("SERVIDOR", SERVIDOR);
 
+/**************************************************************
+ *                 CONEXIÓN MONGODB Y CLIENT                  *
+ **************************************************************/
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const uri = "mongodb+srv://" + USUARIO + ":" + CLAVE + "@" + SERVIDOR + "?retryWrites=true&w=majority";
 
@@ -47,15 +74,21 @@ const client = new MongoClient(uri, {
   }
 });
 
-// servicio estático desde public 
+/**************************************************************
+ *                  MIDDLEWARES Y SERVICIO ESTÁTICO           *
+ **************************************************************/
 app.use('/', fileServerMiddleware);   
 
+/**************************************************************
+ *                        RUTAS GET                           *
+ **************************************************************/
+
 // Ruta y query para la búsqueda de directores: /directores?nombre_incompleto=...
-app.get('/directores', async (req, res)=> {
+app.get('/directores', async (req, res) => {
   console.log("URL:", req.url, "Query: ", req.query);
   try {
     let results = await getDirectores(req.query.nombre_incompleto || '');
-    res.json( { directores: results } ); 
+    res.json({ directores: results });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Error en la búsqueda de directores' });
@@ -68,19 +101,19 @@ app.get('/peliculas', async (req, res) => {
   try {
     let peliculas = await getPeliculas(req.query.director);
     console.log("peliculas de ", req.query.director, ": ", peliculas);
-    res.json( { pelis: peliculas } );
+    res.json({ pelis: peliculas });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Error en la búsqueda de películas' });
   }
 });
 
-// Peliculas mas populares
+// Películas más populares
 app.get('/destacadas', async (req, res) => {
   try {
     const peliculas = await client.db("sample_mflix").collection("movies")
-      .find({ 
-        poster: { $exists: true }, 
+      .find({
+        poster: { $exists: true },
       })
       .sort({ year: -1, 'imdb.votes': -1 })
       .project({ _id: 0, title: 1, poster: 1, year: 1, views: 1 })
@@ -88,67 +121,13 @@ app.get('/destacadas', async (req, res) => {
       .toArray();
 
     res.json(peliculas);
-
   } catch (err) {
     console.error("Error obteniendo películas destacadas: ", err);
     res.status(500).json({ error: 'Error en el servidor' });
   }
 });
 
-
-// Funciones de peticion de info a MongoDB
-
-// getDirectores:
-// - client: cliente MongoDB
-// - regexp_nombre: expresión regular para búsqueda de director en forma de regex /<regexp_nombre>/i
-async function getDirectores(regexp_nombre) {
-
-  const re = new RegExp(`${regexp_nombre}`, "i"); //  exp. reg.  /<regexp_nombre>/i
-  console.log("expresión regular: ", re);
-  
-  let resultados = await client.db("sample_mflix")
-    .collection("movies")
-    .find({ directors: {$elemMatch: {$regex: re}}})
-    .project({_id:0, directors:1})
-    .toArray();
-
-  let directores = [];
-  resultados.forEach((peli) => { 
-    peli.directors.forEach((dir) => { 
-      // como directores es un array, se pasa el "test" a todos los elementos del 
-      // mismo y solo se añade, directores.push(dir), si cumple con la expresión regular 
-      // del nombre: re.test(dir), siempre y cuando no esté incluido ya: !directores.includes(dir)
-      if (re.test(dir) && !directores.includes(dir)) {
-        directores.push(dir);       
-      }
-    }); 
-  }); 
-
-  console.log("resultados: directores ("+directores.length+"), regex: ["+regexp_nombre+"]: ", directores);      
-  return directores.sort().slice(0, MAX_DIRECTORES);
-}
-
-
-/************************************************************ */
-// Devuelve las películas de cierto director
-// - cliente: cliente MongoDB
-// - director: nombre  del director
-async function getPeliculas(director) {
-  try {
-    const peliculas = await client.db("sample_mflix").collection("movies")
-      .find({ directors: director })
-      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1 })
-      .limit(MAX_PELICULAS)
-      .toArray();
-
-    return peliculas;
-  } catch (err) {
-    console.error("Error pidiento películas de ", director, ",", err);
-    return [];
-  }
-}
-
-//añadimos la ruta y query para la búsqueda de películas mediante la barra de búsqueda en la página principal
+// Añadimos la ruta y query para la búsqueda de películas mediante la barra de búsqueda en la página principal
 app.get('/buscar', async (req, res) => {
   const titulo = req.query.titulo;
   try {
@@ -165,8 +144,62 @@ app.get('/buscar', async (req, res) => {
   }
 });
 
-////////////////////////////////////////////////////////////////////
-// LOG IN
+/**************************************************************
+ *                  FUNCIONES DE CONSULTA MONGODB             *
+ **************************************************************/
+
+// getDirectores:
+// - client: cliente MongoDB
+// - regexp_nombre: expresión regular para búsqueda de director en forma de regex /<regexp_nombre>/i
+async function getDirectores(regexp_nombre) {
+  const re = new RegExp(`${regexp_nombre}`, "i"); //  exp. reg.  /<regexp_nombre>/i
+  console.log("expresión regular: ", re);
+
+  let resultados = await client.db("sample_mflix")
+    .collection("movies")
+    .find({ directors: { $elemMatch: { $regex: re } } })
+    .project({ _id: 0, directors: 1 })
+    .toArray();
+
+  let directores = [];
+  resultados.forEach((peli) => {
+    peli.directors.forEach((dir) => {
+      // como directores es un array, se pasa el "test" a todos los elementos del 
+      // mismo y solo se añade, directores.push(dir), si cumple con la expresión regular 
+      // del nombre: re.test(dir), siempre y cuando no esté incluido ya: !directores.includes(dir)
+      if (re.test(dir) && !directores.includes(dir)) {
+        directores.push(dir);
+      }
+    });
+  });
+
+  console.log("resultados: directores (" + directores.length + "), regex: [" + regexp_nombre + "]: ", directores);
+  return directores.sort().slice(0, MAX_DIRECTORES);
+}
+
+/**************************************************************
+ *   Devuelve las películas de cierto director                 *
+ * - cliente: cliente MongoDB                                   *
+ * - director: nombre  del director                             *
+ **************************************************************/
+async function getPeliculas(director) {
+  try {
+    const peliculas = await client.db("sample_mflix").collection("movies")
+      .find({ directors: director })
+      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1 })
+      .limit(MAX_PELICULAS)
+      .toArray();
+
+    return peliculas;
+  } catch (err) {
+    console.error("Error pidiento películas de ", director, ",", err);
+    return [];
+  }
+}
+
+/**************************************************************
+ *                       AUTENTICACIÓN                         *
+ **************************************************************/
 const bcrypt = require('bcrypt');
 const SALT_ROUNDS = 10;
 
@@ -233,7 +266,9 @@ app.post('/login', async (req, res) => {
   }
 });
 
-// Midleware para rutas protegidas
+/**************************************************************
+ *                   MIDDLEWARE PARA RUTAS PROTEGIDAS         *
+ **************************************************************/
 function authMiddleware(req, res, next) {
   if (req.session && req.session.usuario) {
     next();
@@ -242,7 +277,10 @@ function authMiddleware(req, res, next) {
   }
 }
 
-// Ruta privada personalizada
+/**************************************************************
+ *           PERFIL DE USUARIO (RUTAS PROTEGIDAS)             *
+ **************************************************************/
+// Ruta privada personalizada - perfil usuario
 app.get('/perfil', authMiddleware, async (req, res) => {
   try {
     const db = client.db("sample_mflix");
@@ -255,9 +293,82 @@ app.get('/perfil', authMiddleware, async (req, res) => {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
-    res.json({ usuario: { username: usuario.username, mail: usuario.mail } });
+    res.json({
+      usuario: {
+        id: usuario._id,
+        username: usuario.username,
+        mail: usuario.mail,
+        descripcion: usuario.descripcion || '',
+        fotoPerfilUrl: usuario.fotoPerfilUrl|| null  // o la ruta que uses
+      }
+    });
   } catch (error) {
     res.status(500).json({ error: "Error interno" });
+  }
+});
+
+// Actualizar descripción
+app.put('/perfil/descripcion', authMiddleware, async (req, res) => {
+  const { descripcion } = req.body;
+  if (!descripcion) {
+    return res.status(400).json({ error: 'Descripción requerida' });
+  }
+
+  try {
+    const db = client.db("sample_mflix");
+    const usuarios = db.collection("usuarios");
+
+    await usuarios.updateOne(
+      { _id: new ObjectId(req.session.usuario.id) },
+      { $set: { descripcion } }
+    );
+
+    res.json({ mensaje: 'Descripción actualizada correctamente' });
+  } catch (error) {
+    console.error("Error actualizando descripción:", error);
+    res.status(500).json({ error: 'Error al actualizar descripción' });
+  }
+});
+
+// Ruta para subir archivo de imagen y actualizar campo fotoPerfilUrl
+app.post('/perfil/foto-upload', authMiddleware, uploadMiddleware, async (req, res) => {
+  console.log("req.file:", req.file);
+  if (!req.file) {
+    return res.status(400).json({ error: 'No se subió ningún archivo' });
+  }
+
+  try {
+    const db = client.db("sample_mflix");
+    const usuarios = db.collection("usuarios");
+
+    const usuario = await usuarios.findOne({ _id: new ObjectId(req.session.usuario.id) });
+    console.log('usuario encontrado:', usuario);
+
+    const rutaFoto = `/uploads/${req.file.filename}`;
+
+    // Eliminar foto anterior si existe
+    if (usuario.fotoPerfilUrl && usuario && usuario.fotoPerfilUrl !== rutaFoto && usuario.fotoPerfilUrl !== '/img/default-avatar.jpg') {
+      const rutaAnterior = path.join(__dirname, 'public', usuario.fotoPerfilUrl);
+      console.log("ruta anterior:", rutaAnterior);
+      fs.unlink(rutaAnterior, (err) => {
+        if (err) {
+          console.error("Error eliminando foto anterior:", err);
+        } else {
+          console.log("Foto anterior eliminada:", rutaAnterior);
+        }
+      });
+    }
+
+    // Acrualizamos en la base de datos
+    await usuarios.updateOne(
+    { _id: new ObjectId(req.session.usuario.id) },
+    { $set: { fotoPerfilUrl: rutaFoto } }
+    );
+
+    res.json({ mensaje: 'Foto de perfil subida correctamente', url: rutaFoto });
+  } catch (error) {
+    console.error("Error subiendo y guardando foto:", error);
+    res.status(500).json({ error: 'Error al subir la foto de perfil' });
   }
 });
 
@@ -271,8 +382,33 @@ app.post('/logout', (req, res) => {
   });
 });
 
-// Requiere autenticación previa
-app.post('/watchlist', async (req, res) => {
+/**************************************************************
+ *                    PERFIL PÚBLICO (NO PROTEGIDO)           *
+ **************************************************************/
+app.get('/perfil/:username', async (req, res) => {
+  const username = req.params.username;
+  try {
+    const db = client.db("sample_mflix");
+    const usuarios = db.collection("usuarios"); // <-- aquí 
+    const usuario = await usuarios.findOne(
+      { username },
+      { projection: { _id: 0, username: 1, mail: 1, descripcion: 1, fotoPerfilUrl: 1, watchlist: 1 } }
+    );
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+    res.json(usuario);
+  } catch (error) {
+    console.error("Error obteniendo perfil público:", error);
+    res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
+
+/**************************************************************
+ *               RUTAS DE WATCHLIST (PROTEGIDAS)             *
+ **************************************************************/
+// Añadir película a watchlist 
+app.post('/watchlist', authMiddleware, async (req, res) => {
   const user = req.session.usuario;
   if (!user) return res.status(401).json({ error: 'No autenticado' });
 
@@ -281,17 +417,20 @@ app.post('/watchlist', async (req, res) => {
 
   try {
     await db.collection('usuarios').updateOne(
-      { mail: user.mail },  // Mejor usar mail o id en lugar de nombre
+      { mail: user.mail },  
       { $addToSet: { watchlist: peli } }
     );
     res.json({ ok: true });
+    console.log('Película añadida:', peli);
+    console.log('Usuario:', req.session.usuario.mail);
+
   } catch (err) {
     res.status(500).json({ error: 'Error al añadir a watchlist' });
   }
 });
 
-
-app.delete('/watchlist', async (req, res) => {
+// Eliminar película de watchlist
+app.delete('/watchlist', authMiddleware, async (req, res) => {
   const user = req.session.usuario;
   const titulo = req.query.title;
   if (!user || !titulo) return res.status(400).json({ error: 'Datos faltantes' });
@@ -309,6 +448,7 @@ app.delete('/watchlist', async (req, res) => {
   }
 });
 
+// Obtener watchlist de usuario por id
 app.get('/watchlist', authMiddleware, async (req, res) => {
   const user = req.session.usuario;
   const db = client.db("sample_mflix");
@@ -318,14 +458,20 @@ app.get('/watchlist', authMiddleware, async (req, res) => {
       { mail: user.mail },
       { projection: { watchlist: 1, _id: 0 } }
     );
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
     res.json({ watchlist: usuario.watchlist || [] });
   } catch (err) {
     res.status(500).json({ error: 'Error al obtener watchlist' });
   }
 });
 
-
-// **IMPORTANTE:** arrancamos servidor y conectamos mongo SOLO UNA VEZ, para evitar errores EADDRINUSE y conexión múltiple
+/**************************************************************
+ *                   INICIAR SERVIDOR                         *
+ *  **IMPORTANTE:** arrancamos servidor y conectamos mongo    *
+ * SOLO UNA VEZ, para evitar errores EADDRINUSE y conexión múltiple *
+ **************************************************************/
 async function start() {
   try {
     await client.connect();

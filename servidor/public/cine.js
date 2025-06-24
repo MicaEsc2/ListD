@@ -111,15 +111,14 @@
     }
   });
 
+// Para mostrar resultados solo con info básica:/ Buscar y mostrar películas con botón añadir/quitar watchlist
+
 async function buscarPeliculas() {
   const params = new URLSearchParams(window.location.search);
   const titulo = params.get('titulo');
+  if (!titulo) return;
 
   try {
-    //get watchlist
-    const resWatchlist = await fetch("/watchlist", { credentials: "include" });
-    const { watchlist } = await resWatchlist.json();
-
     const res = await fetch(`/buscar?titulo=${encodeURIComponent(titulo)}`);
     const peliculas = await res.json();
 
@@ -131,169 +130,51 @@ async function buscarPeliculas() {
       return;
     }
 
-    peliculas.forEach(peli => {
+    for (const peli of peliculas) {
       const div = document.createElement('div');
       div.className = "resultado";
 
       const img = document.createElement('img');
       img.src = peli.poster || "img/placeholder.png";
       img.alt = peli.title;
-      img.onerror = function () {
-        this.onerror = null;
-        this.src = 'img/placeholder.png';
-      };
 
       const info = document.createElement('div');
       info.className = "resultado-info";
       info.innerHTML = `
         <h2>${peli.title}<span class="anyo"> (${peli.year || 'Desconocido'})</span></h2>
-        <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>`;
-      const acciones = document.createElement('div');
-      acciones.className = "resultado-acciones";
-
-      const contenedorTexto = document.createElement('div');
-      contenedorTexto.className = 'watchlist-container';
-
-      //Watchlist
-      const iconoWatchlist = document.createElement('img');
-      iconoWatchlist.className = 'icono watchlist-icon';
-
-      const textoWatchlist = document.createElement('span');
-      textoWatchlist.className = 'watchlist-text';
-
-      let enWatchlist = watchlist.some(p => p.title === peli.title);
-      if (enWatchlist) {
-        iconoWatchlist.src = 'img/watchlist_added.png';
-        textoWatchlist.innerText = 'Remove';
-      } else {
-        iconoWatchlist.src = 'img/watchlist.png';
-        textoWatchlist.innerText = 'Watchlist';
-      }
-
-      iconoWatchlist.addEventListener('mouseenter', () => {
-        textoWatchlist.style.color = '#ff9800';
-      });
-
-      iconoWatchlist.addEventListener('mouseleave', () => {
-        textoWatchlist.style.color = '';
-      });
-
-      iconoWatchlist.addEventListener('click', async () => {
-        try {
-          if (!enWatchlist) {
-            await fetch('/watchlist', {
-              method: 'POST',
-              credentials: 'include',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(peli)
-            });
-            iconoWatchlist.src = 'img/watchlist_added.png';
-            textoWatchlist.innerText = 'Remove';
-          } else {
-            await fetch(`/watchlist?title=${encodeURIComponent(peli.title)}`, {
-              method: 'DELETE',
-              credentials: 'include'
-            });
-            iconoWatchlist.src = 'img/watchlist.png';
-            textoWatchlist.innerText = 'Watchlist';
-          }
-          enWatchlist = !enWatchlist;
-        } catch (error) {
-          console.error('Error al actualizar watchlist:', error);
-        }
-      });
-
-      //Save to List
-      const iconoLista = document.createElement('img');
-      iconoLista.src = 'img/savelist.png';
-      iconoLista.className = 'icono savelist-icon';
-
-      const textosavelist = document.createElement('span');
-      textosavelist.className = 'savelist-text';
-      textosavelist.innerText = 'Save to list';
-
-      //bloque para Watchlist
-      const bloqueWatch = document.createElement('div');
-      bloqueWatch.className = 'icono-container';
-      bloqueWatch.appendChild(iconoWatchlist);
-      bloqueWatch.appendChild(textoWatchlist);
-
-      //bloque para Save to list
-      const bloqueSave = document.createElement('div');
-      bloqueSave.className = 'icono-container';
-      bloqueSave.appendChild(iconoLista);
-      bloqueSave.appendChild(textosavelist);
-
-      //Añadir ambos al contenedor
-      acciones.appendChild(bloqueWatch);
-      acciones.appendChild(bloqueSave);
-
-
-      div.appendChild(img);
-      div.appendChild(info);
-      div.appendChild(acciones);
-
-      contenedor.appendChild(div);
-    });
-  } catch (err) {
-    console.error(err);
-    if (window.location.pathname.includes("search.html")) {
-      document.getElementById('resultados').innerText = "Error al buscar.";
-    }
-  }
-}
-
-async function cargarWatchlist() {
-  try {
-    const res = await fetch('/watchlist', { credentials: 'include' });
-    if (!res.ok) throw new Error('No autorizado');
-    const { watchlist } = await res.json();
-
-    const cont = document.getElementById('mi-watchlist');
-    cont.innerHTML = '';
-
-    if (!watchlist.length) {
-      cont.innerHTML = '<p>No tienes películas en tu watchlist.</p>';
-      return;
-    }
-
-    watchlist.forEach(peli => {
-      const card = document.createElement('div');
-      card.className = 'resultado';
-
-      const img = document.createElement('img');
-      img.src = peli.poster || 'img/placeholder.png';
-      img.alt = peli.title;
-      img.onerror = () => img.src = 'img/placeholder.png';
-
-      const info = document.createElement('div');
-      info.className = 'resultado-info';
-      info.innerHTML = `
-        <h2>${peli.title}<span class="anyo"> (${peli.year||'--'})</span></h2>
-        <p>Dirigida por: ${peli.directors?.join(', ')||'Desconocido'}</p>
+        <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
       `;
 
-      // Opción de quitar de watchlist:
-      const acciones = document.createElement('div');
-      acciones.className = 'resultado-acciones';
-      const btnQuitar = document.createElement('button');
-      btnQuitar.textContent = 'Quitar';
-      btnQuitar.addEventListener('click', async () => {
-        await fetch(`/watchlist?title=${encodeURIComponent(peli.title)}`, {
-          method: 'DELETE', credentials: 'include'
+      // Botón para añadir/quitar watchlist
+      const btnWatchlist = document.createElement('button');
+      btnWatchlist.textContent = 'Cargando...';
+      btnWatchlist.disabled = true;
+
+      // Ver si está en watchlist para mostrar estado correcto
+      const enWatchlist = await estáEnWatchlist(peli.title);
+      btnWatchlist.textContent = enWatchlist ? 'Quitar de watchlist' : 'Añadir a watchlist';
+      btnWatchlist.disabled = false;
+
+      btnWatchlist.addEventListener('click', async () => {
+        btnWatchlist.disabled = true;
+        await toggleWatchlist(peli, (nuevoEstado) => {
+          btnWatchlist.textContent = nuevoEstado ? 'Quitar de watchlist' : 'Añadir a watchlist';
+          btnWatchlist.disabled = false;
         });
-        cargarWatchlist(); // recarga
       });
-      acciones.appendChild(btnQuitar);
 
-      card.append(img, info, acciones);
-      cont.appendChild(card);
-    });
+      div.append(img, info, btnWatchlist);
+      contenedor.appendChild(div);
+    }
   } catch (err) {
-    console.error('Error cargando watchlist:', err);
+    console.error(err);
+    const contenedor = document.getElementById('resultados');
+    if (contenedor) contenedor.innerText = "Error al buscar.";
   }
-
 }
+
+
+window.addEventListener('load', buscarPeliculas);
 
 // codigo peliculas destacadas
 

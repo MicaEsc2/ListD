@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,24 +10,89 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="index_style.css">
 </head>
+
 <body>
     <div class="nav">
         <a href="index.html">
-        <img src="img/ListD.png" alt="ListD" class="logo">
+            <img src="img/ListD.png" alt="ListD" class="logo">
         </a>
 
         <input type="text" placeholder="Buscar..." id="busqueda">
 
 
-        <div class="nav-icons">
-        <a href="index.html"><i class="fa-solid fa-house"></i></a>
-        <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
+        <div class="nav-icons" id="nav-icons">
+            <a href="index.html"><i class="fa-solid fa-house"></i></a>
+            <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
         </div>
-  </div>
+
+        <div class="oculto" id="nav-usuario">
+            <a href="#" id="btn-watchlist" title="Mi Watchlist">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+            <div class="perfil-dropdown">
+                <img id="img-perfil-nav" src="./img/default-avatar.jpg" alt="Perfil"
+                    style="width: 32px; height: 32px; border-radius: 50%; cursor: pointer;">
+                <div id="menu-perfil" class="menu-perfil oculto">
+                    <a href="perfil.html">Perfil</a>
+                    <a href="configuracion.html">Configuración</a>
+                    <a href="#" id="cerrar-sesion">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <h2>Resultados de la búsqueda</h2>
     <div id="resultados" class="resultado-container"></div>
-    
+
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>ListD es un proyecto de MicAdri</p>
+        <p>© 2025 MicAdri - Todos los derechos reservados</p>
+        <p>Este sitio web es un proyecto educativo y no está afiliado a ninguna empresa.</p>
+        <p>Contacto: <a href="mailto:contacto@gmail.com">contacto@gmail.com</a></p>
+    </footer>
+
+    <!-- Login PopUp -->
+    <div id="popup-login" class="popup oculto">
+        <div class="popup-contenido">
+            <span id="cerrar-login" class="cerrar">&times;</span>
+
+            <!-- LOGIN -->
+            <div id="form-login">
+                <h2>Iniciar Sesión</h2>
+                <form id="login-form">
+                    <input type="email" name="mail" placeholder="Correo" required />
+                    <input type="password" name="password" placeholder="Contraseña" required />
+                    <p>¿No tienes cuenta? <a href="#" id="ir-a-registro">Regístrate aquí</a></p>
+                    <p>¿Olvidaste tu contraseña? <a href="#">Recuperar</a></p>
+                    <button type="submit">Iniciar Sesión</button>
+                </form>
+                <p id="login-error" style="color:red;"></p>
+            </div>
+
+            <!-- REGISTRO -->
+            <div id="form-registro" class="oculto">
+                <h2>Registrarse</h2>
+                <form id="registro-form">
+                    <input type="text" name="username" placeholder="Nombre" required />
+                    <input type="email" name="mail" placeholder="Correo" required />
+                    <input type="password" name="password" placeholder="Contraseña" required />
+                    <label><input type="checkbox" name="terminos" required /> Acepto los términos y condiciones</label>
+                    <p>¿Ya tienes cuenta? <a href="#" id="ir-a-login">Inicia sesión</a></p>
+                    <button type="submit">Registrarse</button>
+                </form>
+                <p id="registro-error" style="color:red;"></p>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+    <script src="watchlist.js"></script>
     <script src="cine.js"></script>
+
 </body>
+
 </html>

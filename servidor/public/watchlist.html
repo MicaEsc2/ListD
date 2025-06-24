@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="index_style.css">
+  <title>ListD</title>
+</head>
+
+<body>
+
+  <div class="nav">
+    <a href="index.html">
+      <img src="img/ListD.png" alt="ListD" class="logo">
+    </a>
+
+    <input type="text" placeholder="Buscar..." id="busqueda">
+
+
+    <div class="nav-icons">
+      <a href="index.html"><i class="fa-solid fa-house"></i></a>
+      <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
+
+      <div class="oculto nav-icons" id="nav-usuario">
+        <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </a>
+        <div class="perfil-dropdown">
+          <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil" style="border-radius: 50%; cursor: pointer;">
+          
+          <div id="menu-perfil" class="menu-perfil oculto">
+            <a href="perfil.html">Perfil</a>
+            <a href="configuracion.html">Configuración</a>
+            <a href="#" id="cerrar-sesion">Cerrar sesión</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="main-content">
+        <h1>Mis Watchlist</h1>
+        <div id="watchlist-container">
+            <p id="no-watchlist" class="oculto">No tienes ninguna película en tu watchlist.</p>
+            <div id="watchlist"></div>
+        </div>
+        <button id="btn-agregar-pelicula">Agregar Película</button>
+    </div>
+
+    <script src="index.js"></script>
+    <script src="watchlist.js"></script>
+    <script src="perfil.js"></script>
+    <script src="configuracion.js"></script>
+    <script src="login.js"></script>
+    <script src="registro.js"></script>
+    <script src="busqueda.js"></script>
+    <script src="watchlist.js"></script>
+    <script src="galeria.js"></script>
+    <script src="portada.js"></script>
+    <script src="ultimas.js"></script>
+    <script src="nav.js"></script>
+</body>
+</html>
