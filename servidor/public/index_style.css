@@ -1,9 +1,3 @@
-.main-content {
-  position: relative;
-  width: 100%;/* ancho total de la ventana */
-  color: white;
-}
-
 /* Public-content */
 #public-content {
   display: flex;
@@ -167,6 +161,17 @@
 
 
 /* Users-Content */
+#users-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 95%;
+  max-width: 1200px; /* ancho máximo para pantallas grandes */
+  margin: 0 auto; /* centrado horizontal */
+  margin-top: 90px;
+
+}
+
 #users-content>h2 {
   display: block;
   text-align: center;

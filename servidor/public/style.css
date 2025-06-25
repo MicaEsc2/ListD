@@ -182,6 +182,12 @@ h2 {
 
 
 /* ------------------------------------------------------- */
+/* Estilos del contenedor principal */
+.main-content {
+  position: relative;
+  width: 100%;/* ancho total de la ventana */
+  color: white;
+}
 /* Estilos del footer */
 .footer {
   background-color: #1e1e1e;
@@ -360,15 +366,3 @@ button[type="submit"]:hover {
   background-color: rgb(51, 51, 51);
 }
 
-
-/* Main content Privado */
-#users-content {
-  margin-top: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 95%;
-  max-width: 1200px; /* ancho máximo para pantallas grandes */
-  margin: 0 auto; /* centrado horizontal */
-  margin-top: 10em;
-}

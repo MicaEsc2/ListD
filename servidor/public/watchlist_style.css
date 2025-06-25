@@ -1,0 +1,74 @@
+.main-content {
+    padding-top: 80px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+  
+  /* Watchlist Container */
+  #watchlist-container {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 30px;
+  }
+  
+  #no-watchlist {
+    color: #777;
+    font-size: 1.2em;
+    margin: 20px 0;
+  }
+  
+  /* Watchlist Items */
+  #watchlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+  
+  /* Película en watchlist (placeholder) */
+  #watchlist .pelicula {
+    background-color: #1e9415;
+    color: white;
+    border-radius: 10px;
+    padding: 16px;
+    width: 200px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+  }
+  
+  #watchlist .pelicula:hover {
+    transform: scale(1.03);
+  }
+  
+  /* Botón agregar película */
+  #btn-agregar-pelicula {
+    background-color: #1e9415;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 5em;
+    border: none;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+  
+  #btn-agregar-pelicula:hover {
+    background-color: rgba(20, 191, 51, 0.85);
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(20, 191, 51, 0.5);
+  }
+  
+  /* Responsive */
+  @media (max-width: 600px) {
+    .main-content {
+      padding: 20px;
+    }
+  
+    #watchlist .pelicula {
+      width: 100%;
+    }
+  }

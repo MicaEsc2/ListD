@@ -8,21 +8,8 @@
     <link rel="icon" href="img/favicon.png" type="image/png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="index_style.css">
+    <link rel="stylesheet" href="profile_style.css">
     <title>Mi Perfil</title>
-
-    <style>
-        img {
-            max-width: 150px;
-            border-radius: 50%;
-        }
-
-        input,
-        textarea {
-            width: 100%;
-            margin: 10px 0;
-        }
-    </style>
 </head>
 
 <body>
@@ -41,7 +28,7 @@
 
             <div class="oculto nav-icons" id="nav-usuario">
                 <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
-                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <i class="fas fa-film"></i>
                 </a>
                 <div class="perfil-dropdown">
                     <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil" style="border-radius: 50%; cursor: pointer;">
@@ -57,23 +44,34 @@
     </div>
 
     <div class="main-content">
-        <h1>Mi Perfil</h1>
+        <div class="content">
+            <h1>Mi Perfil</h1>
 
-        <img id="fotoPerfil" src="/img/default-avatar.jpg" alt="Foto de perfil">
+            <div class="profile-data">
+                <div class="foto-container">
+                    <img id="fotoPerfil" src="/img/default-avatar.jpg" alt="Foto de perfil">
+    
+                    <form id="formFoto" enctype="multipart/form-data">
+                        <input type="file" name="foto" accept="image/*">
+                        <button id="btnSubirFoto" type="submit">Subir nueva foto</button>
+                    </form>
+                </div>
+                
+                <div class="info-container">
+                    <p><strong>Username:</strong> <span id="username"></span></p>
+                    <p><strong>Email:</strong> <span id="email"></span></p>
+            
+                </div>
 
-        <form id="formFoto" enctype="multipart/form-data">
-            <input type="file" name="foto" accept="image/*">
-            <button id="btnSubirFoto" type="submit">Subir nueva foto</button>
-        </form>
-
-        <p><strong>Username:</strong> <span id="username"></span></p>
-        <p><strong>Email:</strong> <span id="email"></span></p>
-
-        <form id="formDescripcion">
-            <label for="descripcion">Descripción personal:</label><br>
-            <textarea id="descripcion" name="descripcion" rows="4"></textarea><br>
-            <button type="submit">Guardar descripción</button>
-        </form>
+            </div>
+            
+            <form id="formDescripcion">
+                <label for="descripcion">Descripción personal:</label>
+                <textarea id="descripcion" name="descripcion" rows="4"></textarea>
+                <button type="submit">Guardar descripción</button>
+            </form>
+        </div>
+        
     </div>
 
 
