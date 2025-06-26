@@ -14,38 +14,37 @@
 </head>
 
 <body>
-
-  <div class="nav">
-    <a href="index.html">
-      <img src="img/ListD.png" alt="ListD" style="height: 80px; width: auto;" class="logo">
-    </a>
-    <label for="busqueda" class="oculto">Buscar</label>
-    <input type="text" placeholder="Buscar..." id="busqueda">
-
-
-    <div class="nav-icons">
-      <a href="index.html"><i class="fa-solid fa-house"></i></a>
-      <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
-
-      <div class="oculto nav-icons" id="nav-usuario">
-        <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
-          <i class="fas fa-film"></i>
+    <!-- Header -->
+    <div class="nav">
+        <a href="index.html">
+        <img src="img/ListD.png" alt="ListD" style="height: 80px; width: auto;" class="logo">
         </a>
-        <div class="perfil-dropdown">
-          <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil"
-            style="border-radius: 50%; cursor: pointer;">
-          <div id="menu-perfil" class="menu-perfil oculto">
-            <a href="profile.html">Perfil</a>
-            <a href="settings.html">Configuración</a>
-            <a href="#" id="cerrar-sesion">Cerrar sesión</a>
-          </div>
+        <label for="busqueda" class="oculto">Buscar</label>
+        <input type="text" placeholder="Buscar..." id="busqueda">
+
+
+        <div class="nav-icons">
+        <a href="index.html"><i class="fa-solid fa-house"></i></a>
+        <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
+
+        <div class="oculto nav-icons" id="nav-usuario">
+            <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
+            <i class="fas fa-film"></i>
+            </a>
+            <div class="perfil-dropdown">
+            <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil"
+                style="border-radius: 50%; cursor: pointer;">
+            <div id="menu-perfil" class="menu-perfil oculto">
+                <a href="profile.html">Perfil</a>
+                <a href="settings.html">Configuración</a>
+                <a href="#" id="cerrar-sesion">Cerrar sesión</a>
+            </div>
+            </div>
         </div>
-      </div>
+        </div>
     </div>
 
-
-
-  </div>
+    
   <div class="main-content">
     <!-- Contenido principal PÚBLICO -->
 
@@ -213,16 +212,6 @@
   <script src="login.js" defer></script>
   <script src="watchlist.js"></script>
   <script src="cine.js"></script>
-
-
-  <script>
-    document.getElementById('busqueda').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        const query = encodeURIComponent(this.value);
-        window.location.href = `search.html?titulo=${query}`;
-      }
-    });
-  </script>
 
   <!--
   <script>

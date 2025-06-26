@@ -111,6 +111,13 @@
     }
   });
 
+  document.getElementById('busqueda').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') {
+    const query = encodeURIComponent(this.value);
+    window.location.href = `search.html?titulo=${query}`;
+  }
+});
+
 // Para mostrar resultados solo con info básica:/ Buscar y mostrar películas con botón añadir/quitar watchlist
 async function buscarPeliculas() {
   const params = new URLSearchParams(window.location.search);
@@ -139,6 +146,10 @@ async function buscarPeliculas() {
       const img = document.createElement('img');
       img.src = peli.poster || "img/placeholder.png";
       img.alt = peli.title;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = 'img/placeholder.png';
+      };
 
       const info = document.createElement('div');
       info.className = "resultado-info";
