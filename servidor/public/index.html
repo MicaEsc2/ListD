@@ -125,19 +125,22 @@
 
       </div>
     </div>
-  </div>
 
   <!-- Contenido principal PRIVADO -->
   <div id="users-content" class="oculto">
     <h2>¡Bienvenid@ de nuev@ <span id="nombre-usuario"></span>!</h2>
-    <section id="inicio-usuario" class="oculto">
+    <section id="inicio-usuario">
       <h2>Mis Watchlists <i class="fas fa-film"></i></h2>
-
-      <div id="watchlists-contenedor" class="lista-watchlists">
+      
+      <div id="watchlist-container" >
+                
+        <div id="selector-listas" class="selector-listas"></div>      
+        <div id="watchlist-lista" class="watchlist-container">
+        <p>Cargando...</p>
         <!-- aquí las watchlists del usuario js -->
+        </div>  
       </div>
 
-      <hr>
     </section>
 
     <section id="recomendaciones-usuario">
@@ -147,8 +150,6 @@
       </div>
     </section>
 
-    <hr>
-
     <section id="historial-reciente">
       <h2>Recientemente visto <i class="fa-solid fa-stopwatch"></i></h2>
       <div id="contenedor-historial">
@@ -157,8 +158,6 @@
     </section>
     </section>
   </div>
-
-
 
   </div>
 
@@ -208,16 +207,6 @@
     </div>
   </div>
 
-  <!-- Usuario Logueado
-  <div id="usuario-logueado" class="oculto">
-    <h2>Bienvenido, <span id="nombre-usuario"></span></h2>
-    <button id="btn-logout">Cerrar sesión</button>
-  <div class="perfil-acciones">
-    <div id="btn-ver-watchlist" class="watchlist-toggle">
-      <img src="img/watchlist.png" class="watchlist-toggle-icon">
-      <span class="watchlist-toggle-text">Ver mi watchlist (no implementado)</span>
-    </div>
-</div>-->
 
   </div>
 

@@ -211,6 +211,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const data = await res.json();
       window.usuarioLogueado = true;
+      console.log("Usuario logueado:", data.usuario);
+      document.dispatchEvent(new CustomEvent("usuarioCargado", {
+        detail: { logueado: window.usuarioLogueado }
+      }));
 
       // Ocultar popup si está visible
       if (popup) popup.classList.add("oculto");
@@ -241,8 +245,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (nombreUsuario && data.usuario.username) {
         nombreUsuario.textContent = data.usuario.username;
       }
-      if (data.usuario) cargarContenidoUsuario(data.usuario);
-
 
     } catch (err) {
       console.error("Error al cargar perfil:", err);
@@ -300,61 +302,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  ////////////////////////////////////////////////////////////////////////////////
-  // CARGA Y ORDENAMIENTO DE WATCHLISTS
-  ////////////////////////////////////////////////////////////////////////////////
-
-  if (document.getElementById("orden-watchlist")) {
-    document.getElementById("orden-watchlist").addEventListener("change", (e) => {
-      const orden = e.target.value;
-      if (window.watchlistsGlobal) {  // Guarda la lista en global
-        const ordenadas = [...window.watchlistsGlobal].sort((a, b) => {
-          if (orden === "nombre") return a.nombre.localeCompare(b.nombre);
-          if (orden === "fecha") return new Date(b.fechaCreacion) - new Date(a.fechaCreacion);
-        });
-        mostrarWatchlists(ordenadas);
-      }
-    });
-  }
-
-  // Cargar contenido del usuario (watchlists)
-  async function cargarContenidoUsuario(usuario) {
-    console.log("Usuario recibido en cargarContenidoUsuario:", usuario);
-    if (!usuario || !usuario.id) {
-      console.error("Usuario inválido o sin id.");
-      return; 
-    }
-
-    if (document.getElementById("inicio-usuario")) {
-      document.getElementById("inicio-usuario").classList.remove("oculto");
-    }
-
-    try {
-      const res = await fetch('watchlist');
-      const watchlists = await res.json();
-
-      window.watchlistsGlobal = watchlists;  // Guardar globalmente
-      mostrarWatchlists(watchlists);
-
-    } catch (err) {
-      console.error("Error cargando watchlists:", err);
-    }
-  }
-
-  // Botón para mostrar watchlist en el navegador
-  const btnWatchlist = document.getElementById("btn-watchlist");
-  if (btnWatchlist) {
-    btnWatchlist.addEventListener("click", () => {
-      const bienvenida = document.getElementById("bienvenida");
-      const inicioUsuario = document.getElementById("inicio-usuario");
-
-      if (bienvenida) bienvenida.classList.remove("oculto");
-      if (inicioUsuario) {
-        inicioUsuario.classList.remove("oculto");
-        inicioUsuario.scrollIntoView({ behavior: "smooth" });
-      }
-    });
-  }
 
   ////////////////////////////////////////////////////////////////////////////////
   // INICIO: CARGAR PERFIL AL CARGAR PÁGINA

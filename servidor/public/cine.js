@@ -112,7 +112,6 @@
   });
 
 // Para mostrar resultados solo con info básica:/ Buscar y mostrar películas con botón añadir/quitar watchlist
-
 async function buscarPeliculas() {
   const params = new URLSearchParams(window.location.search);
   const titulo = params.get('titulo');
@@ -130,6 +129,9 @@ async function buscarPeliculas() {
       return;
     }
 
+    // Usamos listasUsuario y listaActual que ya tienes cargados en watchlist.js
+    // Si listasUsuario no está cargado, espera a cargarlo o llama a cargarWatchlist()
+
     for (const peli of peliculas) {
       const div = document.createElement('div');
       div.className = "resultado";
@@ -145,33 +147,79 @@ async function buscarPeliculas() {
         <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
       `;
 
-      // Botón para añadir/quitar watchlist
+      // Crear el select para elegir la lista (usar listasUsuario keys)
+      const selectListas = document.createElement('select');
+      selectListas.className = 'watchlist-select';
+      selectListas.id = 'watchlist-select';
+
+      for (const nombreLista of Object.keys(listasUsuario)) {
+        const option = document.createElement('option');
+        option.value = nombreLista;
+        option.textContent = nombreLista.charAt(0).toUpperCase() + nombreLista.slice(1);
+        if (nombreLista === listaActual) option.selected = true;
+        selectListas.appendChild(option);
+      }
+
+      // Crear botón para añadir o quitar (bookmark icon)
       const btnWatchlist = document.createElement('button');
-      btnWatchlist.textContent = 'Cargando...';
-      btnWatchlist.disabled = true;
+      btnWatchlist.className = 'watchlist-btn';
+      btnWatchlist.disabled = true; // hasta saber estado
+      btnWatchlist.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
 
-      // Ver si está en watchlist para mostrar estado correcto
-      const enWatchlist = await estáEnWatchlist(peli.title);
-      btnWatchlist.textContent = enWatchlist ? 'Quitar de watchlist' : 'Añadir a watchlist';
-      btnWatchlist.disabled = false;
+      // Función para actualizar estado (ícono) según si está en lista seleccionada
+      function actualizarEstadoBoton() {
+        const listaSeleccionada = selectListas.value;
+        const lista = listasUsuario[listaSeleccionada] || [];
+        const enLista = lista.some(p => p.title === peli.title);
+        btnWatchlist.innerHTML = enLista
+          ? '<i class="fa-solid fa-bookmark"></i>'
+          : '<i class="fa-regular fa-bookmark"></i>';
+        btnWatchlist.disabled = false;
+      }
 
-      btnWatchlist.addEventListener('click', async () => {
-        btnWatchlist.disabled = true;
-        await toggleWatchlist(peli, (nuevoEstado) => {
-          btnWatchlist.textContent = nuevoEstado ? 'Quitar de watchlist' : 'Añadir a watchlist';
-          btnWatchlist.disabled = false;
-        });
+      // Actualizar cuando cambie el select
+      selectListas.addEventListener('change', () => {
+        actualizarEstadoBoton();
       });
 
-      div.append(img, info, btnWatchlist);
+      // Acción click botón: añadir o quitar según estado actual
+      btnWatchlist.addEventListener('click', async () => {
+        btnWatchlist.disabled = true;
+        const listaSeleccionada = selectListas.value;
+        const lista = listasUsuario[listaSeleccionada] || [];
+        const enLista = lista.some(p => p.title === peli.title);
+
+        if (!enLista) {
+          console.log(`Añadiendo "${peli.title}" a la lista "${listaSeleccionada}"`);
+          await añadirALista(listaSeleccionada, peli);
+          console.log(`Añadida "${peli.title}" a la lista "${listaSeleccionada}"`);
+        } else {
+          await quitarDeLista(listaSeleccionada, peli.title);
+        }
+        // Recargar listasUsuario (opcional: para mantener sync)
+        await cargarWatchlist();
+
+        actualizarEstadoBoton();
+        btnWatchlist.disabled = false;
+      });
+
+      actualizarEstadoBoton();
+
+      const acciones = document.createElement('div');
+      acciones.className = 'acciones-watchlist';
+      acciones.appendChild(selectListas);
+      acciones.appendChild(btnWatchlist);
+
+      div.append(img, info, acciones);
       contenedor.appendChild(div);
     }
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    console.error(error);
     const contenedor = document.getElementById('resultados');
     if (contenedor) contenedor.innerText = "Error al buscar.";
   }
 }
+
 
 
 window.addEventListener('load', buscarPeliculas);

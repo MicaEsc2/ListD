@@ -224,7 +224,14 @@ app.post('/registro', async (req, res) => {
     const hash = await bcrypt.hash(password, SALT_ROUNDS);
 
     // Guardar en la base de datos
-    await usuarios.insertOne({ username, mail, password: hash });
+    await usuarios.insertOne({ 
+      username, 
+      mail, 
+      password: hash,
+      watchlists: [
+        { nombre: "Favoritas", peliculas: [] },
+        { nombre: "Ver luego", peliculas: [] }
+      ] });
 
     res.status(201).json({ mensaje: 'Usuario registrado exitosamente' });
   } catch (err) {
@@ -299,7 +306,8 @@ app.get('/perfil', authMiddleware, async (req, res) => {
         username: usuario.username,
         mail: usuario.mail,
         descripcion: usuario.descripcion || '',
-        fotoPerfilUrl: usuario.fotoPerfilUrl|| null  // o la ruta que uses
+        fotoPerfilUrl: usuario.fotoPerfilUrl|| null , // o la ruta que uses
+        watchlists: usuario.watchlists || []
       }
     });
   } catch (error) {
@@ -392,11 +400,17 @@ app.get('/perfil/:username', async (req, res) => {
     const usuarios = db.collection("usuarios"); // <-- aquí 
     const usuario = await usuarios.findOne(
       { username },
-      { projection: { _id: 0, username: 1, mail: 1, descripcion: 1, fotoPerfilUrl: 1, watchlist: 1 } }
+      { projection: { _id: 0, username: 1, mail: 1, descripcion: 1, fotoPerfilUrl: 1, watchlists: 1 } }
     );
     if (!usuario) {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
+    // Transformar array de listas a objeto clave-valor para el frontend
+    const listas = {};
+    for (const wl of usuario.watchlists || []) {
+      listas[wl.nombre] = wl.peliculas || [];
+    }
+
     res.json(usuario);
   } catch (error) {
     console.error("Error obteniendo perfil público:", error);
@@ -407,20 +421,41 @@ app.get('/perfil/:username', async (req, res) => {
 /**************************************************************
  *               RUTAS DE WATCHLIST (PROTEGIDAS)             *
  **************************************************************/
-// Añadir película a watchlist 
-app.post('/watchlist', authMiddleware, async (req, res) => {
-  const user = req.session.usuario;
-  if (!user) return res.status(401).json({ error: 'No autenticado' });
+// Crear watchlist nueva
+app.post('/watchlist/nuevaR', authMiddleware, async (req, res) => {
+  const { nombre } = req.body;
+  if (!nombre) return res.status(400).json({ error: 'Nombre requerido' });
 
-  const peli = req.body;
-  const db = client.db("sample_mflix");  // <-- aquí
+  const db = client.db("sample_mflix"); 
+  const userMail = req.session.usuario.mail
 
   try {
     await db.collection('usuarios').updateOne(
-      { mail: user.mail },  
-      { $addToSet: { watchlist: peli } }
+      { mail: userMail },  
+      { $addToSet: { watchlists: { nombre, peliculas: [] } } }
     );
-    res.json({ ok: true });
+    res.json({ mensaje: 'Watchlist creada correctamente' });
+    console.log('Watchlist creada:', nombre);
+  } catch (err) {
+    res.status(500).json({ error: 'Error al añadir a watchlist' });
+  }
+});
+
+// Añadir película a watchlist 
+app.post('/watchlist', authMiddleware, async (req, res) => {
+  const { nombre, titulo } = req.body;
+  if (!nombre || !titulo) return res.status(400).json({ error: 'Faltan datos' });
+
+  const peli = req.body;
+  const db = client.db("sample_mflix");  
+  const userMail = req.session.usuario.mail
+
+  try {
+    await db.collection('usuarios').updateOne(
+      { mail: userMail , "watchlists.nombre": nombre },  
+      { $addToSet: { "watchlists.$.peliculas": titulo } }
+    );
+    res.json({ mensaje: 'Película añadida correctamente' });
     console.log('Película añadida:', peli);
     console.log('Usuario:', req.session.usuario.mail);
 
@@ -430,19 +465,23 @@ app.post('/watchlist', authMiddleware, async (req, res) => {
 });
 
 // Eliminar película de watchlist
-app.delete('/watchlist', authMiddleware, async (req, res) => {
-  const user = req.session.usuario;
-  const titulo = req.query.title;
-  if (!user || !titulo) return res.status(400).json({ error: 'Datos faltantes' });
+app.delete('/watchlist/eliminar', authMiddleware, async (req, res) => {
+  const { nombre, titulo } = req.body;
+  if (!nombre || !titulo) return res.status(400).json({ error: 'Datos faltantes' });
+  console.log("Eliminando película de watchlist:", nombre, titulo);
+  const listasProtegidas = ['Favoritas', 'Para ver luego'];
+  if (listasProtegidas.includes(nombre)) {
+    return res.status(403).json({ error: 'No se puede eliminar esta lista predeterminada' });
+  }
 
   const db = client.db("sample_mflix");
 
   try {
     await db.collection('usuarios').updateOne(
-      { mail: user.mail },  // usar mail o id
-      { $pull: { watchlist: { title: titulo } } }
+      { mail: req.session.usuario.mail, "watchlists.nombre": nombre },
+      { $pull: { "watchlists.$.peliculas": { title: titulo } } }
     );
-    res.json({ ok: true });
+    res.json({ mensaje: 'Película eliminada de la watchlist' });
   } catch (err) {
     res.status(500).json({ error: 'Error al eliminar de watchlist' });
   }
@@ -456,16 +495,42 @@ app.get('/watchlist', authMiddleware, async (req, res) => {
   try {
     const usuario = await db.collection('usuarios').findOne(
       { mail: user.mail },
-      { projection: { watchlist: 1, _id: 0 } }
+      { projection: { watchlists: 1, _id: 0 } }
     );
     if (!usuario) {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
-    res.json({ watchlist: usuario.watchlist || [] });
+
+    // Transformar el array de watchlists a un objeto clave-valor
+    const listas = {};
+    for (const lista of usuario.watchlists || []) {
+      listas[lista.nombre] = lista.peliculas || [];
+    }
+
+    res.json({ watchlist: listas });
   } catch (err) {
     res.status(500).json({ error: 'Error al obtener watchlist' });
   }
 });
+
+app.delete('/watchlist', authMiddleware, async (req, res) => {
+  const { nombre } = req.body;
+  if (!nombre) return res.status(400).json({ error: 'Nombre requerido' });
+
+  const db = client.db("sample_mflix");
+
+  try {
+    await db.collection('usuarios').updateOne(
+      { mail: nombre.usuario.mail },
+      { $pull: { watchlists: { nombre } } }
+    );
+    res.json({ mensaje: 'Watchlist eliminada' });
+  } catch (err) {
+    console.error("Error eliminando watchlist:", err);
+    res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
+
 
 /**************************************************************
  *                   INICIAR SERVIDOR                         *
