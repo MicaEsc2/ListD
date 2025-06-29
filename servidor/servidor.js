@@ -531,6 +531,19 @@ app.delete('/watchlist', authMiddleware, async (req, res) => {
   }
 });
 
+//ruta para obtener listas del usuario
+app.get('/watchlist/listas', async (req, res) => {
+  if (!req.session.usuario) return res.status(401).send('No autenticado');
+  const usuario = req.session.usuario;
+
+  const usuarioDoc = await db.collection('usuarios').findOne({ nombre: usuario });
+  if (!usuarioDoc) return res.status(404).send('Usuario no encontrado');
+
+  const listas = usuarioDoc.watchlists.map(wl => wl.nombre);
+  res.json(listas);
+});
+
+
 
 /**************************************************************
  *                   INICIAR SERVIDOR                         *

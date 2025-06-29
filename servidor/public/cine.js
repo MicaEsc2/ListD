@@ -105,11 +105,7 @@
   }
 
 
-  window.addEventListener('DOMContentLoaded', () => {
-    if (window.location.pathname.includes("search.html")) {
-      buscarPeliculas();
-    }
-  });
+
 
   document.getElementById('busqueda').addEventListener('keydown', function (e) {
   if (e.key === 'Enter') {
@@ -118,8 +114,28 @@
   }
 });
 
-// Para mostrar resultados solo con info básica:/ Buscar y mostrar películas con botón añadir/quitar watchlist
+fetch('/watchlist')
+  .then(res => res.json())
+  .then(data => {
+    listasUsuario = data;
+    console.log("listasUsuario en cine.js cargado:", listasUsuario);
+    // Ahora que ya tienes listasUsuario, puedes continuar
+    // por ejemplo, iniciar búsqueda si ya tienes parámetros
+    const params = new URLSearchParams(window.location.search);
+    const titulo = params.get('titulo');
+    if (titulo) {
+      buscarPeliculas(titulo); // o como se llame tu función de búsqueda
+    }
+  })
+  .catch(err => {
+    console.error("Error al cargar listasUsuario desde /watchlist:", err);
+  });
+
+
+// Para mostrar resultados solo con
 async function buscarPeliculas() {
+  console.log("listasUsuario en buscarPeliculas:", listasUsuario);
+
   const params = new URLSearchParams(window.location.search);
   const titulo = params.get('titulo');
   if (!titulo) return;
@@ -135,9 +151,6 @@ async function buscarPeliculas() {
       contenedor.innerText = "No se encontraron resultados.";
       return;
     }
-
-    // Usamos listasUsuario y listaActual que ya tienes cargados en watchlist.js
-    // Si listasUsuario no está cargado, espera a cargarlo o llama a cargarWatchlist()
 
     for (const peli of peliculas) {
       const div = document.createElement('div');
@@ -207,7 +220,7 @@ async function buscarPeliculas() {
         } else {
           await quitarDeLista(listaSeleccionada, peli.title);
         }
-        // Recargar listasUsuario (opcional: para mantener sync)
+        // Recargar listasUsuario
         await cargarWatchlist();
 
         actualizarEstadoBoton();
@@ -231,9 +244,16 @@ async function buscarPeliculas() {
   }
 }
 
+window.addEventListener('DOMContentLoaded', async () => {
+  if (window.location.pathname.includes("search.html")) {
+    await cargarWatchlist();
+    console.log("listasUsuario:", listasUsuario); 
+    buscarPeliculas();
+  }
+});
 
 
-window.addEventListener('load', buscarPeliculas);
+//window.addEventListener('load', buscarPeliculas);
 
 // codigo peliculas destacadas
 
