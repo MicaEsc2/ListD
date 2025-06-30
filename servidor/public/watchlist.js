@@ -93,13 +93,13 @@ async function cargarWatchlist() {
       img.src = peli.poster || 'img/placeholder.png';
       img.alt = peli.title;
   
-      const info = document.createElement('div');
-      info.className = 'resultado-info';
-      info.id = 'info-peli';
-      info.innerHTML = `
-        <h2>${peli.title}<span class="anyo"> (${peli.year || '--'})</span></h2>
-        <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
-      `;
+      //const info = document.createElement('div');
+      //info.className = 'resultado-info';
+      //info.id = 'info-peli';
+      //info.innerHTML = `
+      //  <h2>${peli.title}<span class="anyo"> (${peli.year || '--'})</span></h2>
+      //  <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
+      //`;
   
       const acciones = document.createElement('div');
       acciones.className = 'resultado-acciones';
@@ -112,7 +112,8 @@ async function cargarWatchlist() {
       };
   
       acciones.appendChild(btnQuitar);
-      card.append(img, info, acciones);
+      //card.append(img, info, acciones);
+      card.append(img, acciones);
       cont.appendChild(card);
     });
   }

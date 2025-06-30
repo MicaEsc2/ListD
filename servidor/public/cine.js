@@ -166,10 +166,19 @@ async function buscarPeliculas() {
 
       const info = document.createElement('div');
       info.className = "resultado-info";
-      info.innerHTML = `
-        <h2>${peli.title}<span class="anyo"> (${peli.year || 'Desconocido'})</span></h2>
-        <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
-      `;
+      let directorHTML = "";
+      if (peli.directors && peli.directors.length > 0) {
+        directorHTML = peli.directors.map(dir => 
+          `<a href="#" class="enlace-director" data-director="${dir}">${dir}</a>`
+        ).join(', ');
+      } else {
+        directorHTML = "Desconocido";
+      }
+
+    info.innerHTML = `
+      <h2> ${peli.title} <span class="anyo">(${peli.year || 'Año deconocido'})</span></h2>
+      <p>Dirigida por: ${directorHTML}</p>
+    `;
 
       // Crear el select para elegir la lista (usar listasUsuario keys)
       const selectListas = document.createElement('select');
@@ -236,6 +245,14 @@ async function buscarPeliculas() {
 
       div.append(img, info, acciones);
       contenedor.appendChild(div);
+      div.querySelectorAll('.enlace-director').forEach(enlace => {
+        enlace.addEventListener('click', async (e) => {
+          e.preventDefault();
+          const nombreDirector = e.target.dataset.director;
+          const pelisDirector = await pedir_peliculas(nombreDirector);
+          mostrarPeliculasDirector(nombreDirector, pelisDirector.pelis);
+        });
+      });
     }
   } catch (error) {
     console.error(error);
@@ -243,6 +260,119 @@ async function buscarPeliculas() {
     if (contenedor) contenedor.innerText = "Error al buscar.";
   }
 }
+
+function mostrarPeliculasDirector(director, pelis) {
+  const contenedor = document.getElementById('resultados');
+  contenedor.innerHTML = `<h3>Películas dirigidas por 
+    <span class="enlace-director" data-director="${director}">${director}</span></h3>`;
+
+  if (!pelis || pelis.length === 0) {
+    contenedor.innerHTML += "<p>No se encontraron películas.</p>";
+    return;
+  }
+
+  for (const peli of pelis) {
+    const div = document.createElement('div');
+    div.className = "resultado";
+
+    const img = document.createElement('img');
+    img.src = peli.poster || "img/placeholder.png";
+    img.alt = peli.title;
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = 'img/placeholder.png';
+    };
+
+    const info = document.createElement('div');
+    info.className = "resultado-info";
+
+    // Director HTML (igual que en buscarPeliculas)
+    let directorHTML = "";
+    if (peli.directors && peli.directors.length > 0) {
+      directorHTML = peli.directors.map(dir => 
+        `<a href="#" class="enlace-director" data-director="${dir}">${dir}</a>`
+      ).join(', ');
+    } else {
+      directorHTML = "Desconocido";
+    }
+
+    info.innerHTML = `
+      <h2> ${peli.title} <span class="anyo">(${peli.year || 'Año deconocido'})</span></h2>
+      <p>Dirigida por: ${directorHTML}</p>
+    `;
+
+    // WATCHLIST: select de listas
+    const selectListas = document.createElement('select');
+    selectListas.className = 'watchlist-select';
+    selectListas.id = 'watchlist-select';
+
+    for (const nombreLista of Object.keys(listasUsuario)) {
+      const option = document.createElement('option');
+      option.value = nombreLista;
+      option.textContent = nombreLista.charAt(0).toUpperCase() + nombreLista.slice(1);
+      if (nombreLista === listaActual) option.selected = true;
+      selectListas.appendChild(option);
+    }
+
+    // Botón de watchlist
+    const btnWatchlist = document.createElement('button');
+    btnWatchlist.className = 'watchlist-btn';
+    btnWatchlist.disabled = true;
+    btnWatchlist.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
+
+    function actualizarEstadoBoton() {
+      const listaSeleccionada = selectListas.value;
+      const lista = listasUsuario[listaSeleccionada] || [];
+      const enLista = lista.some(p => p.title === peli.title);
+      btnWatchlist.innerHTML = enLista
+        ? '<i class="fa-solid fa-bookmark"></i>'
+        : '<i class="fa-regular fa-bookmark"></i>';
+      btnWatchlist.disabled = false;
+    }
+
+    selectListas.addEventListener('change', () => {
+      actualizarEstadoBoton();
+    });
+
+    btnWatchlist.addEventListener('click', async () => {
+      btnWatchlist.disabled = true;
+      const listaSeleccionada = selectListas.value;
+      const lista = listasUsuario[listaSeleccionada] || [];
+      const enLista = lista.some(p => p.title === peli.title);
+
+      if (!enLista) {
+        await añadirALista(listaSeleccionada, peli);
+      } else {
+        await quitarDeLista(listaSeleccionada, peli.title);
+      }
+
+      await cargarWatchlist();
+      actualizarEstadoBoton();
+      btnWatchlist.disabled = false;
+    });
+
+    actualizarEstadoBoton();
+
+    const acciones = document.createElement('div');
+    acciones.className = 'acciones-watchlist';
+    acciones.appendChild(selectListas);
+    acciones.appendChild(btnWatchlist);
+
+    div.append(img, info, acciones);
+    contenedor.appendChild(div);
+  }
+
+  // Añadir listeners a los nombres de directores
+  contenedor.querySelectorAll('.enlace-director').forEach(enlace => {
+    enlace.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const nombreDirector = e.target.dataset.director;
+      const pelisDirector = await pedir_peliculas(nombreDirector);
+      mostrarPeliculasDirector(nombreDirector, pelisDirector.pelis);
+    });
+  });
+}
+
 
 window.addEventListener('DOMContentLoaded', async () => {
   if (window.location.pathname.includes("search.html")) {
