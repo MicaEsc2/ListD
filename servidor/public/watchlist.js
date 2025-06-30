@@ -24,8 +24,8 @@ async function cargarWatchlist() {
       
       listasUsuario = data.watchlist || {};
       console.log('Watchlists cargadas:', listasUsuario);
-      mostrarSelectorListas();
-      mostrarLista(listaActual);
+      //mostrarSelectorListas();
+      mostrarWatchlistsComoCarrusel();
     } catch (err) {
       console.error('Error cargando watchlists:', err);
     }
@@ -48,7 +48,7 @@ async function cargarWatchlist() {
         listaActual = nombreLista;
         mostrarSelectorListas();
         console.log(`Mostrando lista: ${listaActual}`);
-        mostrarLista(listaActual);
+        mostrarWatchlistsComoCarrusel();
       };
       contSelector.appendChild(btn);
     });
@@ -62,8 +62,7 @@ async function cargarWatchlist() {
         listasUsuario[nombre] = [];
         listaActual = nombre;
         mostrarSelectorListas();
-        mostrarLista(listaActual);
-
+        mostrarWatchlistsComoCarrusel();
         añadirAWatchlist(listaActual);
       } else if (listasUsuario[nombre]) {
         alert('Ya existe una lista con ese nombre.');
@@ -73,50 +72,44 @@ async function cargarWatchlist() {
   }
   
   // Mostrar pelis de la lista actual
-  function mostrarLista(nombreLista) {
-    const cont = document.getElementById('watchlist-lista');
-    if (!cont) return;
-  
-    const lista = listasUsuario[nombreLista] || [];
-    cont.innerHTML = '';
-  
-    if (lista.length === 0) {
-      cont.innerHTML = `<p>La lista "${nombreLista}" está vacía.</p>`;
-      return;
+function mostrarWatchlistsComoCarrusel() {
+  const contenedor = document.getElementById('watchlist-carousel-container');
+  if (!contenedor) return;
+  contenedor.innerHTML = '';
+
+  Object.entries(listasUsuario).forEach(([nombreLista, pelis]) => {
+    const seccion = document.createElement('section');
+    seccion.className = 'watchlist-seccion';
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = nombreLista;
+    seccion.appendChild(titulo);
+
+    const carrusel = document.createElement('div');
+    carrusel.className = 'watchlist-carrusel';
+
+    if (pelis.length === 0) {
+      carrusel.innerHTML = `<p>La lista "${nombreLista}" está vacía.</p>`;
+    } else {
+      pelis.forEach(peli => {
+        const card = document.createElement('div');
+        card.className = 'peli-carrusel';
+
+        const img = document.createElement('img');
+        img.src = peli.poster || 'img/placeholder.png';
+        img.alt = peli.title;
+        img.title = peli.title;
+
+        card.appendChild(img);
+        carrusel.appendChild(card);
+      });
     }
-  
-    lista.forEach(peli => {
-      const card = document.createElement('div');
-      card.className = 'resultado';
-  
-      const img = document.createElement('img');
-      img.src = peli.poster || 'img/placeholder.png';
-      img.alt = peli.title;
-  
-      //const info = document.createElement('div');
-      //info.className = 'resultado-info';
-      //info.id = 'info-peli';
-      //info.innerHTML = `
-      //  <h2>${peli.title}<span class="anyo"> (${peli.year || '--'})</span></h2>
-      //  <p>Dirigida por: ${peli.directors?.join(', ') || 'Desconocido'}</p>
-      //`;
-  
-      const acciones = document.createElement('div');
-      acciones.className = 'resultado-acciones';
-  
-      const btnQuitar = document.createElement('button');
-      btnQuitar.textContent = 'Quitar';
-      btnQuitar.onclick = async () => {
-        await quitarDeLista(nombreLista, peli.title);
-        mostrarLista(nombreLista);
-      };
-  
-      acciones.appendChild(btnQuitar);
-      //card.append(img, info, acciones);
-      card.append(img, acciones);
-      cont.appendChild(card);
-    });
-  }
+
+    seccion.appendChild(carrusel);
+    contenedor.appendChild(seccion);
+  });
+}
+
   
   //LISTAS
   async function añadirALista(nombreLista, peli) {

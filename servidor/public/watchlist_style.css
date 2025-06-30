@@ -78,3 +78,35 @@
       width: 100%;
     }
   }
+
+
+.watchlist-seccion {
+  margin-bottom: 30px;
+}
+
+.watchlist-seccion h3 {
+  margin-left: 15px;
+  font-size: 1.4rem;
+  color: #333;
+}
+
+.watchlist-carrusel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 10px;
+  padding: 10px 15px;
+}
+
+.peli-carrusel {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  width: 120px;
+  transition: transform 0.3s;
+}
+
+.peli-carrusel img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
