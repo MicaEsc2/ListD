@@ -24,7 +24,7 @@ async function cargarWatchlist() {
       
       listasUsuario = data.watchlist || {};
       console.log('Watchlists cargadas:', listasUsuario);
-      //mostrarSelectorListas();
+      mostrarSelectorListas();
       mostrarWatchlistsComoCarrusel();
     } catch (err) {
       console.error('Error cargando watchlists:', err);
@@ -36,22 +36,7 @@ async function cargarWatchlist() {
     if (!contSelector) return;
   
     contSelector.innerHTML = '';
-  
-    // Crear un botón para cada lista
-    Object.keys(listasUsuario).forEach(nombreLista => {
-      const btn = document.createElement('button');
-      btn.textContent = nombreLista;
-      btn.className = (nombreLista === listaActual) ? 'lista-activa' : '';
-      btn.onclick = () => {
-        console.log(`Cambiando a lista: ${nombreLista}`);
 
-        listaActual = nombreLista;
-        mostrarSelectorListas();
-        console.log(`Mostrando lista: ${listaActual}`);
-        mostrarWatchlistsComoCarrusel();
-      };
-      contSelector.appendChild(btn);
-    });
   
     // Botón para añadir nueva lista
     const btnNueva = document.createElement('button');

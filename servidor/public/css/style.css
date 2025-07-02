@@ -4,15 +4,14 @@
 }
 body {
   margin: 0;
-  background-color: #6a6a6a;
-  color: #333;
+  background-color: #434343;
+  color: #ffffff;
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   overflow-x: hidden;
 
 }
 h2 {
   margin-top: 0;
-  margin-bottom: 30px;
 }
 
 /* Estilos NAV */
@@ -24,7 +23,7 @@ h2 {
   height: 80px;
   padding: 10px 20px;
   box-sizing: border-box;
-  background-color: rgba(46, 46, 46, 0);
+  background-color: rgba(46, 46, 46, 0.228);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -66,22 +65,22 @@ h2 {
   border-radius: 20px;
   border: none;
   font-size: 16px;
-  background-color: #858585;
+  background-color: #1c1c1c;
   color: rgb(226, 226, 226);
 }
 
-.nav-icons{
+.nav-icons, .nav-icons button {
     display: flex;
     gap: 20px;
     font-size: 24px;
     align-items: center;
 }
 
-.nav-icons a, a {
+.nav-icons a, a, .nav-icons button {
     color: white;
     text-decoration: none;
 }
-.nav-icons a :hover{
+.nav-icons a :hover, .nav-icons button :hover{
     color: #848484;
     transition: color 0.3s; 
     cursor: pointer;
@@ -144,7 +143,7 @@ h2 {
 }
 
 .popup-contenido {
-  background: rgb(147, 147, 147);
+  background: rgb(47, 47, 47);
   padding: 30px;
   border-radius: 20px;
   width: 90%;
@@ -176,7 +175,7 @@ div form{
 div h2 {
   margin-bottom: 20px;
   text-align: center;
-  color: #072c04;
+  color: #b6e3b3;
   font-size: 2em;
 }
 form input {
@@ -185,17 +184,17 @@ form input {
   border-radius: 20px;
   border: none;
   font-size: 16px;
+  color:#c9c9c9
 }
 
 form input[type="text"],
 form input[type="email"],
 form input[type="password"] {
-  background-color: #c7c7c7; /* gris claro */
+  background-color: rgba(0, 0, 0, 0.228);
 }
 
 button[type="submit"] {
-  background-color: #4CAF50; /* verde */
-  color: white;
+  background-color: #63c867; /* verde */
   border: none;
   padding: 10px;
   margin-inline: auto;
@@ -204,8 +203,9 @@ button[type="submit"] {
   font-size: 16px;
   font-weight: bold;
 }
+
 button[type="submit"]:hover {
-  background-color: #45a049; /* verde más oscuro */
+  background-color: #62c067; /* verde más oscuro */
 }
 
 
@@ -255,7 +255,9 @@ button[type="submit"]:hover {
   z-index: 999;
   font-size: 18px;
 }
-
+#ir-a-registro, #ir-a-login{
+  color: #7cd4ece8;
+}
 .menu-perfil a {
   text-decoration: none;
   color: black;
@@ -277,3 +279,67 @@ button[type="submit"]:hover {
   transition: background-color 0.7s;
   background-color: rgb(51, 51, 51);
 }
+
+/* Modo claro */
+
+body.light-mode {
+  background-color: #e3e3e3; /* fondo blanco casi */
+  color: #222222; /* texto oscuro */
+}
+
+body.light-mode .nav {
+  background-color: rgba(255, 255, 255, 0.577); /* nav blanco translúcido */
+}
+
+body.light-mode .nav-icons a, body.light-mode .nav-icons button  {
+  color: #333333; /* links oscuros */
+}
+
+body.light-mode #busqueda {
+  background-image: url('data:image/svg+xml;utf8,<svg fill="gray" height="16" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M505 442.7L405.3 343c28.4-34.9 45.7-79 45.7-127C451 96.5 354.5 0 232.5 0S14 96.5 14 216.5 110.5 433 232.5 433c48 0 92.1-17.3 127-45.7L442.7 505c10 10 26.2 10 36.2 0l26.1-26.1c10-10 10-26.2 0-36.2zM232.5 368c-83.5 0-151.5-68-151.5-151.5S149 65 232.5 65 384 133 384 216.5 316 368 232.5 368z"/></svg>');
+  background-color: #d2d2d2; /* input blanco */
+  color: #181818; /* texto oscuro */
+}
+
+body.light-mode #busqueda::placeholder {
+  color: #5f5f5f; /* placeholder gris claro */
+}
+
+body.light-mode .footer {
+  background-color: #f0f0f0; /* footer gris claro */
+  color: #555555; /* texto gris oscuro */
+}
+
+body.light-mode .footer a {
+  color: #0066cc; /* links azules */
+}
+body.light-mode .nav.scroll-activo {
+  transition: background-color 0.7s;
+  background-color: rgb(255, 255, 255);
+}
+
+body.light-mode .popup-contenido {
+  background: rgb(228, 228, 228);
+}
+
+body.light-mode div h2 {
+  color: #08600b;
+}
+body.light-mode  form input[type="text"],
+body.light-mode form input[type="email"],
+body.light-mode form input[type="password"] {
+  background-color: rgba(195, 195, 195, 0.733);
+}
+body.light-mode form input {
+  color: #1c1c1c;
+}
+body.light-mode  #ir-a-registro, #ir-a-login{
+  color: #0b708be8;
+}
+body.light-mode  .main-content{
+  color: #151515;
+}
+
+body.light-mode .nav:hover {
+  background-color: #f9f9f9b8; /* fondo blanco casi */
+  transition: background-color 0.3s;}
