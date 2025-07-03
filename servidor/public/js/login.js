@@ -211,6 +211,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const data = await res.json();
       window.usuarioLogueado = true;
+      window.usuarioData = data.usuario; // Guardar datos del usuario en variable global
+
       console.log("Usuario logueado:", data.usuario);
       document.dispatchEvent(new CustomEvent("usuarioCargado", {
         detail: { logueado: window.usuarioLogueado }

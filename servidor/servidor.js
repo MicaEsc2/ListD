@@ -400,7 +400,7 @@ app.get('/perfil/:username', async (req, res) => {
     const usuarios = db.collection("usuarios"); // <-- aquí 
     const usuario = await usuarios.findOne(
       { username },
-      { projection: { _id: 0, username: 1, mail: 1, descripcion: 1, fotoPerfilUrl: 1, watchlists: 1 } }
+      { projection: { _id: 0, username: 1, descripcion: 1, fotoPerfilUrl: 1, watchlists: 1 } }
     );
     if (!usuario) {
       return res.status(404).json({ error: 'Usuario no encontrado' });
@@ -417,6 +417,39 @@ app.get('/perfil/:username', async (req, res) => {
     res.status(500).json({ error: 'Error en el servidor' });
   }
 });
+
+app.get('/watchlist/:usuario/:lista', async (req, res) => {
+  const usuario = req.params.usuario;
+  const listaNombre = req.params.lista;
+
+  try {
+    const db = client.db("sample_mflix");
+    const usuarios = db.collection("usuarios");
+
+    // Buscamos usuario por username
+    const usuarioDoc = await usuarios.findOne(
+      { username: usuario },
+      { projection: { watchlists: 1, _id: 0 } }
+    );
+
+    if (!usuarioDoc) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    // Buscamos la lista con el nombre solicitado
+    const lista = (usuarioDoc.watchlists || []).find(wl => wl.nombre === listaNombre);
+
+    if (!lista) {
+      return res.status(404).json({ error: 'Watchlist no encontrada' });
+    }
+
+    res.json({ nombre: lista.nombre, peliculas: lista.peliculas });
+  } catch (error) {
+    console.error("Error al obtener watchlist compartida:", error);
+    res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
+
 
 /**************************************************************
  *               RUTAS DE WATCHLIST (PROTEGIDAS)             *

@@ -13,38 +13,43 @@
 </head>
 
 <body>
+
     <!-- Header -->
     <div class="nav">
         <a href="index.html">
-        <img src="img/ListD.png" alt="ListD" style="height: 80px; width: auto;" class="logo">
+      <img src="img/ListD.png" alt="ListD" style="height: 60px; width: auto;" id="logo">
         </a>
         <label for="busqueda" class="oculto">Buscar</label>
         <input type="text" placeholder="Buscar..." id="busqueda">
 
 
         <div class="nav-icons">
-        <a href="index.html"><i class="fa-solid fa-house"></i></a>
-        <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
+            <!-- Botón toggle modo oscuro/claro -->
+            <button id="light-mode-toggle" aria-label="Modo Claro" style="background:none; border:none;">
+                <i class="fas fa-moon" id="light-mode-icon"></i>
+            </button>
+            <a href="index.html"><i class="fa-solid fa-house"></i></a>
+            <a href="#" id="abrir-login"><i class="fa-solid fa-user"></i></a>
 
-        <div class="oculto nav-icons" id="nav-usuario">
-            <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
-            <i class="fas fa-film"></i>
-            </a>
-            <div class="perfil-dropdown">
-            <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil"
-                style="border-radius: 50%; cursor: pointer;">
-            <div id="menu-perfil" class="menu-perfil oculto">
-                <a href="profile.html">Perfil</a>
-                <a href="settings.html">Configuración</a>
-                <a href="#" id="cerrar-sesion">Cerrar sesión</a>
+            <div class="oculto nav-icons" id="nav-usuario">
+                <a href="watchlist.html" id="btn-watchlist" title="Mis Watchlist">
+                    <i class="fas fa-film"></i>
+                </a>
+                <div class="perfil-dropdown">
+                    <img id="img-perfil-nav" src="img/default-avatar.jpg" alt="Perfil"
+                        style="border-radius: 50%; cursor: pointer;">
+                    <div id="menu-perfil" class="menu-perfil oculto">
+                        <a href="profile.html">Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <a href="#" id="cerrar-sesion">Cerrar sesión</a>
+                    </div>
+                </div>
             </div>
-            </div>
-        </div>
         </div>
     </div>
 
 
-  </div>
+    </div>
 
     <div class="main-content">
         <div class="content">
@@ -53,28 +58,28 @@
             <div class="profile-data">
                 <div class="foto-container">
                     <img id="fotoPerfil" src="/img/default-avatar.jpg" alt="Foto de perfil">
-    
+
                     <form id="formFoto" enctype="multipart/form-data">
                         <input type="file" name="foto" accept="image/*">
                         <button id="btnSubirFoto" type="submit">Subir nueva foto</button>
                     </form>
                 </div>
-                
+
                 <div class="info-container">
                     <p><strong>Username:</strong> <span id="username"></span></p>
                     <p><strong>Email:</strong> <span id="email"></span></p>
-            
+
                 </div>
 
             </div>
-            
+
             <form id="formDescripcion">
                 <label for="descripcion">Descripción personal:</label>
                 <textarea id="descripcion" name="descripcion" rows="4"></textarea>
                 <button type="submit">Guardar descripción</button>
             </form>
         </div>
-        
+
     </div>
 
 
@@ -82,14 +87,64 @@
     <script src="js/watchlist.js"></script>
     <script src="js/cine.js"></script>
     <script>
-        async function cargarPerfil() {
-            const res = await fetch("/perfil");
+        // Mostrar url especifica
+        function mostrarUrlEspecifica(nombre) {
+            const url = new URLSearchParams(window.location.search);
+            return url.get(nombre);
+        }
+        async function obtenerUsuarioLogueado() {
+            try {
+                const res = await fetch("/perfil", { credentials: 'include' });
+                const data = await res.json();
+                return data.usuario || null;
+            } catch (error) {
+                console.error("Error al obtener el usuario logueado:", error);
+                return null;
+            }
+        }
+        // Mostrar el nombre de usuario en el botón de perfil
+        async function cargarPerfilUsuario() {
+            let username = mostrarUrlEspecifica("username");
+            if (!username) {
+                const usuarioLogueado = await obtenerUsuarioLogueado();
+                if (!usuarioLogueado) {
+                    console.error("No hay usuario logueado ni username en la URL.");
+                    return;
+                }
+                username = usuarioLogueado.username;
+                window.history.replaceState(null, "", `profile.html?username=${username}`);
+            }
+
+            const res = await fetch(`/perfil/${username}`);
+            if (!res.ok) {
+                console.error("Error al cargar el perfil:", res.statusText);
+                return;
+            }
+
             const data = await res.json();
-            document.getElementById("username").textContent = data.usuario.username;
-            document.getElementById("email").textContent = data.usuario.mail;
-            document.getElementById("descripcion").value = data.usuario.descripcion || '';
-            if (data.usuario.fotoPerfilUrl) {
-                document.getElementById("fotoPerfil").src = data.usuario.fotoPerfilUrl;
+            console.log("Datos del perfil:", data);
+
+            document.getElementById("username").textContent = data.username;
+            document.getElementById("email").textContent = data.mail;
+            document.getElementById("descripcion").value = data.descripcion || '';
+            if (data.fotoPerfilUrl) {
+                document.getElementById("fotoPerfil").src = data.fotoPerfilUrl;
+            }
+
+            // Ocultamos elementos si no es el usuario logueado
+            let usuarioLogueado = await obtenerUsuarioLogueado();
+            if (usuarioLogueado && usuarioLogueado.username === username) {
+                document.getElementById("formFoto").style.display = "block";
+                document.getElementById("formDescripcion").style.display = "block";
+                document.getElementById("email").parentElement.style.display = "block";  // Mostrar email
+                document.getElementById("descripcion").removeAttribute("readonly");      // Desbloquear textarea
+
+            } else {
+                document.getElementById("formFoto").style.display = "none";
+                document.getElementById("email").parentElement.style.display = "none";   // Ocultar email
+                document.getElementById("formDescripcion").style.display = "block";
+                document.getElementById("descripcion").setAttribute("readonly", "true");
+                document.querySelector("#formDescripcion button").style.display = "none";
             }
         }
 
@@ -130,8 +185,10 @@
                 });
         });
 
-        cargarPerfil();
+        cargarPerfilUsuario();
     </script>
+        <script src="js/darkmode.js"></script>
+
 </body>
 
 </html>

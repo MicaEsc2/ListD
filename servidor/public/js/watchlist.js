@@ -6,63 +6,86 @@ let listaActual = 'pelis favoritas';  // lista seleccionada por defecto
 
 // Cargar la watchlist y mostrarla en el contenedor con id 'mi-watchlist'
 async function cargarWatchlist() {
-    if (!window.usuarioLogueado) {
+  const params = new URLSearchParams(window.location.search);
+  const usuarioCompartido = params.get("usuario");
+  const listaCompartida = params.get("lista");
+
+  if (usuarioCompartido && listaCompartida) {
+    try {
+      const res = await fetch(`/watchlist/${usuarioCompartido}/${listaCompartida}`);
+      if (!res.ok) {
+        const errorTexto = await res.text();
+  throw new Error(`Error ${res.status}: ${errorTexto}`);
+      }
+
+      const data = await res.json();
+      listasUsuario = { [listaCompartida]: data.peliculas || [] };
+      mostrarWatchlistsComoCarrusel(true); // modo compartido
+      return;
+    } catch (err) {
+      console.error("Error al cargar lista compartida:", err);
+      const cont = document.getElementById('watchlist-carousel-container');
+      if (cont) cont.innerHTML = `<p>No se pudo cargar la lista compartida.</p>`;
+      return;
+    }
+  }
+  if (!window.usuarioLogueado) {
+    const cont = document.getElementById('watchlist-content');
+    if (cont) cont.innerHTML = '<p>Inicia sesión para ver tu watchlist.</p>';
+    return;
+  }
+
+  try {
+    const res = await fetch('/watchlist', { credentials: 'include' });
+
+    if (!res.ok) {
       const cont = document.getElementById('watchlist-content');
       if (cont) cont.innerHTML = '<p>Inicia sesión para ver tu watchlist.</p>';
       return;
     }
-  
-    try {
-      const res = await fetch('/watchlist', { credentials: 'include' });
+    const data = await res.json();
 
-      if (!res.ok) {
-        const cont = document.getElementById('watchlist-content');
-        if (cont) cont.innerHTML = '<p>Inicia sesión para ver tu watchlist.</p>';
-        return;
-      }
-      const data = await res.json();
-      
-      listasUsuario = data.watchlist || {};
-      console.log('Watchlists cargadas:', listasUsuario);
+    listasUsuario = data.watchlist || {};
+    console.log('Watchlists cargadas:', listasUsuario);
+    mostrarSelectorListas();
+    mostrarWatchlistsComoCarrusel();
+  } catch (err) {
+    console.error('Error cargando watchlists:', err);
+  }
+}
+
+function mostrarSelectorListas() {
+  const contSelector = document.getElementById('selector-listas');
+  if (!contSelector) return;
+
+  contSelector.innerHTML = '';
+
+
+  // Botón para añadir nueva lista
+  const btnNueva = document.createElement('button');
+  btnNueva.textContent = '+ Nueva lista';
+  btnNueva.onclick = () => {
+    const nombre = prompt('Nombre para la nueva lista:');
+    if (nombre && !listasUsuario[nombre]) {
+      listasUsuario[nombre] = [];
+      listaActual = nombre;
       mostrarSelectorListas();
       mostrarWatchlistsComoCarrusel();
-    } catch (err) {
-      console.error('Error cargando watchlists:', err);
+      añadirAWatchlist(listaActual);
+    } else if (listasUsuario[nombre]) {
+      alert('Ya existe una lista con ese nombre.');
     }
-  }
-  
-  function mostrarSelectorListas() {
-    const contSelector = document.getElementById('selector-listas');
-    if (!contSelector) return;
-  
-    contSelector.innerHTML = '';
-
-  
-    // Botón para añadir nueva lista
-    const btnNueva = document.createElement('button');
-    btnNueva.textContent = '+ Nueva lista';
-    btnNueva.onclick = () => {
-      const nombre = prompt('Nombre para la nueva lista:');
-      if (nombre && !listasUsuario[nombre]) {
-        listasUsuario[nombre] = [];
-        listaActual = nombre;
-        mostrarSelectorListas();
-        mostrarWatchlistsComoCarrusel();
-        añadirAWatchlist(listaActual);
-      } else if (listasUsuario[nombre]) {
-        alert('Ya existe una lista con ese nombre.');
-      }
-    };
-    contSelector.appendChild(btnNueva);
-  }
+  };
+  contSelector.appendChild(btnNueva);
+}
 
 function mostrarModalDetalle(peli, nombreLista) {
   // Rellenar datos
   document.getElementById('widget-img').src = peli.poster || 'img/placeholder.png';
   document.getElementById('widget-titulo').innerHTML = peli.title;
-  document.getElementById('widget-year').innerHTML = (peli.year || 'N/A') + '<br>'+ '<br>';
-  document.getElementById('widget-director').innerHTML = (peli.directors || 'Desconocido') + '<br>'+ '<br>';
-  document.getElementById('widget-genres').innerHTML = (peli.genres?.join(', ') || 'N/A') + '<br>'+ '<br>';
+  document.getElementById('widget-year').innerHTML = (peli.year || 'N/A') + '<br>' + '<br>';
+  document.getElementById('widget-director').innerHTML = (peli.directors || 'Desconocido') + '<br>' + '<br>';
+  document.getElementById('widget-genres').innerHTML = (peli.genres?.join(', ') || 'N/A') + '<br>' + '<br>';
   document.getElementById('widget-plot').innerHTML = (peli.fullplot || 'Sin descripción disponible');
 
   const widget = document.getElementById('widget-detalle');
@@ -80,9 +103,9 @@ function mostrarModalDetalle(peli, nombreLista) {
     widget.classList.add('oculto');
   };
 }
-  
+
 // Mostrar pelis de la lista actual
-function mostrarWatchlistsComoCarrusel() {
+function mostrarWatchlistsComoCarrusel(modoCompartido = false) {
   const contenedor = document.getElementById('watchlist-carousel-container');
   if (!contenedor) return;
   contenedor.innerHTML = '';
@@ -92,7 +115,34 @@ function mostrarWatchlistsComoCarrusel() {
     seccion.className = 'watchlist-seccion';
 
     const titulo = document.createElement('h3');
-    titulo.textContent = nombreLista;
+    titulo.style.display = 'flex';
+    titulo.style.alignItems = 'center';
+    titulo.style.justifyContent = 'space-between';
+
+    // Texto del nombre
+    const nombreSpan = document.createElement('span');
+    nombreSpan.textContent = nombreLista;
+    titulo.appendChild(nombreSpan);
+
+
+    // Solo mostrar botón compartir si NO es modo compartido
+    if (!modoCompartido && window.usuarioLogueado) {
+      const btnCompartir = document.createElement('button');
+      btnCompartir.innerHTML = '<i class="fas fa-share-alt"></i>';
+      btnCompartir.title = 'Compartir esta watchlist';
+      btnCompartir.className = 'btn-compartir';
+      btnCompartir.style.marginLeft = '10px';
+      btnCompartir.onclick = () => {
+        console.log(`Compartiendo lista: ${nombreLista}`);
+        console.log(`Usuario logueado: ${window.usuarioData.username}`);
+        const url = `${window.location.origin}/watchlist.html?usuario=${window.usuarioData.username}&lista=${encodeURIComponent(nombreLista)}`;
+        navigator.clipboard.writeText(url)
+          .then(() => alert('¡Enlace copiado al portapapeles!'))
+          .catch(() => alert('Error al copiar enlace.'));
+      };
+      titulo.appendChild(btnCompartir);
+    }
+
     seccion.appendChild(titulo);
 
     const carrusel = document.createElement('div');
@@ -124,158 +174,158 @@ function mostrarWatchlistsComoCarrusel() {
   });
 }
 
-  
-  //LISTAS
-  async function añadirALista(nombreLista, peli) {
-    if (!window.usuarioLogueado) {
-      mostrarPopupLogin();
-      return;
-    }
-  
-    try {
-      const res = await fetch('/watchlist', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre: nombreLista, titulo: peli })
-      });
-      if (!res.ok) throw new Error('Error añadiendo a lista');
-      await cargarWatchlist();
-    } catch (error) {
-      console.error('Error añadiendo a lista:', error);
-    }
-  }
-  
-  
-  async function quitarDeLista(nombreLista, titulo) {
-    if (!window.usuarioLogueado) {
-      mostrarPopupLogin();
-      return;
-    }
-    try {
-      const res = await fetch('/watchlist/eliminar', {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre: nombreLista, titulo: titulo })
-      });
-      if (!res.ok) throw new Error('Error quitando de lista');
-      await cargarWatchlist();
-    } catch (error) {
-      console.error('Error quitando de lista:', error);
-    }
+
+//LISTAS
+async function añadirALista(nombreLista, peli) {
+  if (!window.usuarioLogueado) {
+    mostrarPopupLogin();
+    return;
   }
 
-  
-  async function añadirAWatchlist(nombreLista) {
-    if (!window.usuarioLogueado) {
+  try {
+    const res = await fetch('/watchlist', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: nombreLista, titulo: peli })
+    });
+    if (!res.ok) throw new Error('Error añadiendo a lista');
+    await cargarWatchlist();
+  } catch (error) {
+    console.error('Error añadiendo a lista:', error);
+  }
+}
+
+
+async function quitarDeLista(nombreLista, titulo) {
+  if (!window.usuarioLogueado) {
+    mostrarPopupLogin();
+    return;
+  }
+  try {
+    const res = await fetch('/watchlist/eliminar', {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: nombreLista, titulo: titulo })
+    });
+    if (!res.ok) throw new Error('Error quitando de lista');
+    await cargarWatchlist();
+  } catch (error) {
+    console.error('Error quitando de lista:', error);
+  }
+}
+
+
+async function añadirAWatchlist(nombreLista) {
+  if (!window.usuarioLogueado) {
+    mostrarPopupLogin();
+    return;
+  }
+  try {
+    const res = await fetch('/watchlist/nuevaR', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: nombreLista })
+    });
+    if (res.status === 401) {
       mostrarPopupLogin();
       return;
     }
-    try {
-      const res = await fetch('/watchlist/nuevaR', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({nombre:nombreLista})
-      });
-      if (res.status === 401) {
-        mostrarPopupLogin();
-        return;
-      }
-      if (!res.ok) {
-        throw new Error('Error añadiendo a watchlist');
-      }
-    } catch (error) {
-      console.error('Error añadiendo a watchlist:', error);
+    if (!res.ok) {
+      throw new Error('Error añadiendo a watchlist');
     }
+  } catch (error) {
+    console.error('Error añadiendo a watchlist:', error);
   }
-  
-  
-  async function quitarDeWatchlist(titulo) {
-    if (!window.usuarioLogueado) {
+}
+
+
+async function quitarDeWatchlist(titulo) {
+  if (!window.usuarioLogueado) {
+    mostrarPopupLogin();
+    return;
+  }
+  try {
+    const res = await fetch(`/watchlist?title=${encodeURIComponent(titulo)}`, {
+      method: 'DELETE',
+      credentials: 'include'
+    });
+    if (res.status === 401) {
       mostrarPopupLogin();
       return;
     }
-    try {
-      const res = await fetch(`/watchlist?title=${encodeURIComponent(titulo)}`, {
-        method: 'DELETE',
-        credentials: 'include'
-      });
-      if (res.status === 401) {
-        mostrarPopupLogin();
-        return;
-      }
-      if (!res.ok) {
-        throw new Error('Error quitando de watchlist');
-      }
-    } catch (error) {
-      console.error('Error quitando de watchlist:', error);
+    if (!res.ok) {
+      throw new Error('Error quitando de watchlist');
     }
+  } catch (error) {
+    console.error('Error quitando de watchlist:', error);
   }
-  
-  
-  
-  async function estáEnWatchlist(titulo) {
-    if (!window.usuarioLogueado) return false;
-  
-    try {
-      const res = await fetch('/watchlist', { credentials: 'include' });
-      if (res.status === 401) {
-        return false;
-      }
-      if (!res.ok) return false;
-      const { watchlist } = await res.json();
-      return watchlist.some(peli => peli.title === titulo);
-    } catch {
+}
+
+
+
+async function estáEnWatchlist(titulo) {
+  if (!window.usuarioLogueado) return false;
+
+  try {
+    const res = await fetch('/watchlist', { credentials: 'include' });
+    if (res.status === 401) {
       return false;
     }
+    if (!res.ok) return false;
+    const { watchlist } = await res.json();
+    return watchlist.some(peli => peli.title === titulo);
+  } catch {
+    return false;
   }
-  
-  async function toggleWatchlist(peli, callbackCambioEstado) {
-    if (!window.usuarioLogueado) {
-      mostrarPopupLogin();
-      if (callbackCambioEstado) callbackCambioEstado(false);  // Habilita el botón y estado sin cambio
-      return;
-    }
-    try {
-      listasUsuario = {};
-      Object.entries(data.watchlist || {}).forEach(([nombre, pelis]) => {
-        listasUsuario[nombre] = Array.isArray(pelis) ? pelis : [];
-      });
-      console.log(`Toggling watchlist for "${peli.title}" in list "${listaActual}"`);
-      const enLista = lista.some(p => p.title === peli.title);
-      if (!enLista) {
-        await añadirAWatchlist(listaActual, peli);
-      } else {
-        await quitarDeWatchlist(listaActual, peli.title);
-      }
-      if (callbackCambioEstado) callbackCambioEstado(!enLista);
-    } catch (error) {
-      console.error('Error toggling watchlist:', error);
-      if (callbackCambioEstado) callbackCambioEstado(false); // También habilita si hay error
-    }
+}
+
+async function toggleWatchlist(peli, callbackCambioEstado) {
+  if (!window.usuarioLogueado) {
+    mostrarPopupLogin();
+    if (callbackCambioEstado) callbackCambioEstado(false);  // Habilita el botón y estado sin cambio
+    return;
   }
-  
-  
-  
-  
-  function mostrarPopupLogin() {
-    const popup = document.getElementById("popup-login");
-    if (popup) {
-      popup.classList.remove("oculto");
-      window.showTab?.("login");
+  try {
+    listasUsuario = {};
+    Object.entries(data.watchlist || {}).forEach(([nombre, pelis]) => {
+      listasUsuario[nombre] = Array.isArray(pelis) ? pelis : [];
+    });
+    console.log(`Toggling watchlist for "${peli.title}" in list "${listaActual}"`);
+    const enLista = lista.some(p => p.title === peli.title);
+    if (!enLista) {
+      await añadirAWatchlist(listaActual, peli);
     } else {
-      alert("Debes iniciar sesión para usar esta función.");
+      await quitarDeWatchlist(listaActual, peli.title);
     }
-  
-    // Asegurarse que el botón esté habilitado
-    const btnWatchlist = document.getElementById("btn-watchlist");
-    if (btnWatchlist) {
-      btnWatchlist.disabled = false;
-    }
+    if (callbackCambioEstado) callbackCambioEstado(!enLista);
+  } catch (error) {
+    console.error('Error toggling watchlist:', error);
+    if (callbackCambioEstado) callbackCambioEstado(false); // También habilita si hay error
   }
-  
+}
+
+
+
+
+function mostrarPopupLogin() {
+  const popup = document.getElementById("popup-login");
+  if (popup) {
+    popup.classList.remove("oculto");
+    window.showTab?.("login");
+  } else {
+    alert("Debes iniciar sesión para usar esta función.");
+  }
+
+  // Asegurarse que el botón esté habilitado
+  const btnWatchlist = document.getElementById("btn-watchlist");
+  if (btnWatchlist) {
+    btnWatchlist.disabled = false;
+  }
+}
+
 // Verfificarusuario logueado y cargar la watchlist
 document.addEventListener("usuarioCargado", (e) => {
   if (e.detail.logueado) {
