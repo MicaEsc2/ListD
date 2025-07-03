@@ -133,7 +133,7 @@ app.get('/buscar', async (req, res) => {
   try {
     const peliculas = await client.db("sample_mflix").collection("movies")
       .find({ title: { $regex: titulo, $options: 'i' } })
-      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1 })
+      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1, fullplot: 1, genres: 1, plot:1 })
       .limit(MAX_PELICULAS)
       .toArray();
 
@@ -186,7 +186,7 @@ async function getPeliculas(director) {
   try {
     const peliculas = await client.db("sample_mflix").collection("movies")
       .find({ directors: director })
-      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1 })
+      .project({ _id: 0, title: 1, year: 1, directors: 1, poster: 1, fullplot: 1, genres: 1, plot:1 })
       .limit(MAX_PELICULAS)
       .toArray();
 
@@ -548,7 +548,6 @@ app.get('/watchlist/listas', async (req, res) => {
 /**************************************************************
  *                   INICIAR SERVIDOR                         *
  *  **IMPORTANTE:** arrancamos servidor y conectamos mongo    *
- * SOLO UNA VEZ, para evitar errores EADDRINUSE y conexión múltiple *
  **************************************************************/
 async function start() {
   try {

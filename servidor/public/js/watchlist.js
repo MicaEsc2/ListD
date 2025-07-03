@@ -55,8 +55,33 @@ async function cargarWatchlist() {
     };
     contSelector.appendChild(btnNueva);
   }
+
+function mostrarModalDetalle(peli, nombreLista) {
+  // Rellenar datos
+  document.getElementById('widget-img').src = peli.poster || 'img/placeholder.png';
+  document.getElementById('widget-titulo').textContent = peli.title;
+  document.getElementById('widget-year').textContent = peli.year || 'N/A';
+  document.getElementById('widget-director').textContent = peli.directors || 'Desconocido';
+  document.getElementById('widget-genres').textContent = peli.genres?.join(', ') || 'N/A';
+  document.getElementById('widget-plot').textContent = peli.fullplot || 'Sin descripción disponible';
+
+  const widget = document.getElementById('widget-detalle');
+  widget.classList.remove('oculto');
+
+  // Cerrar widget
+  document.querySelector('.cerrar-widget').onclick = () => {
+    widget.classList.add('oculto');
+  };
+
+  // Eliminar de la lista
+  const btnEliminar = document.getElementById('btn-eliminar-peli');
+  btnEliminar.onclick = async () => {
+    await quitarDeLista(nombreLista, peli.title);
+    widget.classList.add('oculto');
+  };
+}
   
-  // Mostrar pelis de la lista actual
+// Mostrar pelis de la lista actual
 function mostrarWatchlistsComoCarrusel() {
   const contenedor = document.getElementById('watchlist-carousel-container');
   if (!contenedor) return;
@@ -84,6 +109,10 @@ function mostrarWatchlistsComoCarrusel() {
         img.src = peli.poster || 'img/placeholder.png';
         img.alt = peli.title;
         img.title = peli.title;
+
+        card.addEventListener('click', () => {
+          mostrarModalDetalle(peli, nombreLista);
+        });
 
         card.appendChild(img);
         carrusel.appendChild(card);

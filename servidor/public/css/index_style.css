@@ -185,10 +185,6 @@
   font-weight: bold;
 }
 
-.main-content{
-  border: 1px solid red;
-}
-
 users-content > section {
   display: flex;
   flex-wrap: column;
