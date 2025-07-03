@@ -263,8 +263,7 @@ async function buscarPeliculas() {
 
 function mostrarPeliculasDirector(director, pelis) {
   const contenedor = document.getElementById('resultados');
-  contenedor.innerHTML = `<h3>Películas dirigidas por 
-    <span class="enlace-director" data-director="${director}">${director}</span></h3>`;
+  contenedor.innerHTML = `<h3>Películas dirigidas por <span class="nombre-director">${director}</span></h3>`;
 
   if (!pelis || pelis.length === 0) {
     contenedor.innerHTML += "<p>No se encontraron películas.</p>";

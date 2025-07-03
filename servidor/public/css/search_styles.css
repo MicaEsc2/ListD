@@ -1,4 +1,8 @@
-  
+.main-content {
+  margin-top: 100px; /* evitar nav*/
+}
+
+
 /* Watchlist Container */
   container{
     display: flex;
@@ -10,17 +14,22 @@
   }
 
 /*Lin del director */
-.enlace-director {
-  color: #1e2a38;
+.enlace-director  {
+  color: #777;
   text-decoration: none;
   cursor: pointer;
   font-weight: bold;
 }
 
-.director-link:hover {
-  color: #0056b3;
+.enlace-director:hover {
+  color: #3498fc;
   text-decoration: underline;
 }
+
+.nombre-director { /*En el texto Peliculas diregidas por...director */
+  color: #3498fc;
+}
+
 
 .resultado-container, h2 {
   display: flex;
@@ -88,5 +97,54 @@
   width: 100px;
   height: 100px;
   border-radius: 5%;
+}
+
+/*Estilos selec*/
+.watchlist-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background-color: #f9f9f9;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 8L0 0h12L6 8z' fill='%23333'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  transition: border-color 0.3s;
+  min-width: 180px;
+  max-width: 100%;
+  width: auto;
+}
+
+.watchlist-select:hover {
+  border-color: #999;
+}
+
+.watchlist-select:focus {
+  border-color: #007bff;
+}
+
+/*Estilos save*/
+.watchlist-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #444;
+  transition: transform 0.2s, color 0.3s;
+  padding: 8px;
+}
+
+.watchlist-btn:hover {
+  transform: scale(1.2);
+  color: #007bff;
+}
+
+.watchlist-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
