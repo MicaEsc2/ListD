@@ -5,26 +5,56 @@
     margin: 10px auto;
     box-sizing: border-box;
 }
-  .main-content h1 {
+.main-content h1 {
     font-size: 2.5em;
     color: #bed3ff;
     text-align: left;
     margin-bottom: 30px;
 }
-  .carousel-wrapper{
-    padding: 20px;
-    border-radius: 16px;
-    margin-bottom: 30px;
-  }
+
+/* Carrusel */
+.watchlist-carrusel {
+  display: flex;
+  overflow-x: auto;
+  gap: 20px;
+  padding: 10px 20px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Cada tarjeta de película */
+.peli-carrusel {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  transition: transform 0.3s ease;
+  cursor: pointer;
+  width: 160px;
+}
+
+/* Imagen dentro de la tarjeta */
+.peli-carrusel img {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease;
+}
+
+/* Efecto al hacer hover */
+.peli-carrusel:hover img {
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+
   
-  #no-watchlist {
+#no-watchlist {
     color: #777;
     font-size: 1.2em;
     margin: 20px 0;
   }
   
-  /* Watchlist Items */
-  #watchlist {
+/* Watchlist Items */
+#watchlist {
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
@@ -135,3 +165,64 @@
   transform: scale(0.98);
 }
 
+/*estilos del widget*/
+  .widget {
+  position: fixed;
+  z-index: 999;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #111;
+}
+
+.widget-contenido {
+  background: white;
+  padding: 20px;
+  max-width: 900px;
+  width: 90%;
+  border-radius: 10px;
+  display: flex;
+  gap: 20px;
+  position: relative;
+  animation: aparecer 0.3s ease-in-out;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.widget-poster img {
+  max-height: 350px;
+  border-radius: 8px;
+}
+
+.widget-info {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.cerrar-widget {
+  position: absolute;
+  top: 10px; right: 15px;
+  font-size: 24px;
+  cursor: pointer;
+  color: #888;
+}
+
+.btn-eliminar {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  margin-top: 15px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-eliminar:hover {
+  background: #c0392b;
+}

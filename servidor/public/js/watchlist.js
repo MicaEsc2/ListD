@@ -59,11 +59,11 @@ async function cargarWatchlist() {
 function mostrarModalDetalle(peli, nombreLista) {
   // Rellenar datos
   document.getElementById('widget-img').src = peli.poster || 'img/placeholder.png';
-  document.getElementById('widget-titulo').textContent = peli.title;
-  document.getElementById('widget-year').textContent = peli.year || 'N/A';
-  document.getElementById('widget-director').textContent = peli.directors || 'Desconocido';
-  document.getElementById('widget-genres').textContent = peli.genres?.join(', ') || 'N/A';
-  document.getElementById('widget-plot').textContent = peli.fullplot || 'Sin descripción disponible';
+  document.getElementById('widget-titulo').innerHTML = peli.title;
+  document.getElementById('widget-year').innerHTML = (peli.year || 'N/A') + '<br>'+ '<br>';
+  document.getElementById('widget-director').innerHTML = (peli.directors || 'Desconocido') + '<br>'+ '<br>';
+  document.getElementById('widget-genres').innerHTML = (peli.genres?.join(', ') || 'N/A') + '<br>'+ '<br>';
+  document.getElementById('widget-plot').innerHTML = (peli.fullplot || 'Sin descripción disponible');
 
   const widget = document.getElementById('widget-detalle');
   widget.classList.remove('oculto');

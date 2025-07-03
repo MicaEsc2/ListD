@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/watchlist_style.css">
-    <link rel="stylesheet" href="css/search_styles.css">
+  <link rel="stylesheet" href="css/search_styles.css">
   <title>ListD</title>
 </head>
 
@@ -17,14 +17,14 @@
     <!-- Header -->
     <div class="nav">
         <a href="index.html">
-        <img src="img/ListD.png" alt="ListD" style="height: 80px; width: auto;" class="logo">
+        <img src="img/ListD.png" alt="ListD" style="height: 60px; width: auto;" id="logo">
         </a>
         <label for="busqueda" class="oculto">Buscar</label>
         <input type="text" placeholder="Buscar..." id="busqueda">
 
 
         <div class="nav-icons">
-            <!-- Botón toggle modo oscuro/claro -->
+          <!-- Botón toggle modo oscuro/claro -->
         <button id="light-mode-toggle" aria-label="Modo Claro" style="background:none; border:none;">
           <i class="fas fa-moon" id="light-mode-icon"></i>
         </button>
@@ -49,7 +49,6 @@
     </div>
 
 
-
   </div>
   <div class="main-content" style="margin-top: 100px;">
     <div class="container">
@@ -59,11 +58,28 @@
               <div id="selector-listas" style="margin-bottom: 20px;"></div>
 
       </div>
-      <div id="watchlist-carousel-container" class="carousel-wrapper">
-        <!-- JavaScript insertará aquí cada carrusel de lista -->
+        <div id="watchlist-carousel-container" class="carousel-wrapper">
+          <!-- JavaScript insertará aquí cada carrusel de lista -->
+        </div>
       </div>
+    </div>
+
+    <!-- MODAL DE DETALLES -->
+    <div id="widget-detalle" class="widget oculto">
+      <div class="widget-contenido">
+        <span class="cerrar-widget">&times;</span>
+        <div class="widget-poster">
+          <img id="widget-img" src="" alt="Poster">
+        </div>
+        <div class="widget-info">
+          <h2 id="widget-titulo"></h2>
+          <p><strong>Año:</strong> <span id="widget-year"></span></p>
+          <p><strong>Director:</strong> <span id="widget-director"></span></p>
+          <p><strong>Géneros:</strong> <span id="widget-genres"></span></p>
+          <p><strong>Sinopsis:</strong> <span id="widget-plot"></span></p>
+          <button id="btn-eliminar-peli" class="btn-eliminar">Eliminar de la lista</button>
+        </div>
       </div>
-      <button id="btn-agregar-pelicula">Agregar Película</button>
     </div>
 
   </div>
