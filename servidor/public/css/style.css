@@ -254,6 +254,7 @@ button[type="submit"]:hover {
   flex-direction: column;
   z-index: 999;
   font-size: 18px;
+  width: 150px;
 }
 #ir-a-registro, #ir-a-login{
   color: #7cd4ece8;

@@ -226,3 +226,28 @@
 .btn-eliminar:hover {
   background: #c0392b;
 }
+
+/* Estilo para las watchlist-seccion también en watchlist.html */
+#watchlist-carousel-container .watchlist-seccion {
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  margin-bottom: 30px;
+  border-radius: 12px;
+}
+
+/* Opcional: título dentro de cada lista */
+.watchlist-seccion h3 {
+  font-size: 1.4em;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+/* Carrusel dentro de cada sección */
+.watchlist-seccion .watchlist-carrusel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 10px;
+  padding-top: 10px;
+}

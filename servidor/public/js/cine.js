@@ -164,6 +164,11 @@ async function buscarPeliculas() {
         this.src = 'img/placeholder.png';
       };
 
+      img.addEventListener('click', () => {
+        const listaSeleccionada = selectListas.value;
+        mostrarModalDetalle(peli, listaSeleccionada);
+      });
+
       const info = document.createElement('div');
       info.className = "resultado-info";
       let directorHTML = "";
@@ -281,6 +286,11 @@ function mostrarPeliculasDirector(director, pelis) {
       this.onerror = null;
       this.src = 'img/placeholder.png';
     };
+
+    img.addEventListener('click', () => {
+      const listaSeleccionada = selectListas.value;
+      mostrarModalDetalle(peli, listaSeleccionada);
+    });
 
     const info = document.createElement('div');
     info.className = "resultado-info";
