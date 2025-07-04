@@ -201,6 +201,85 @@ async function buscarPeliculas() {
       const div = document.createElement('div');
       div.className = "resultado";
 
+      // INFO
+      const info = document.createElement('div');
+      info.className = "resultado-info";
+
+      let directorHTML = "";
+      if (peli.directors && peli.directors.length > 0) {
+        directorHTML = peli.directors.map(dir =>
+          `<a href="#" class="enlace-director" data-director="${dir}">${dir}</a>`
+        ).join(', ');
+      } else {
+        directorHTML = "Desconocido";
+      }
+
+      info.innerHTML = `
+        <h2> ${peli.title} <span class="anyo">(${peli.year || 'Año desconocido'})</span></h2>
+        <p>Dirigida por: ${directorHTML}</p>
+      `;
+
+      // WATCHLIST
+      let acciones = null;
+      let selectListas = null;
+
+      if (listasUsuario && !listasUsuario.error) {
+        selectListas = document.createElement('select');
+        selectListas.className = 'watchlist-select';
+        selectListas.id = 'watchlist-select';
+
+        for (const nombreLista of Object.keys(listasUsuario)) {
+          const option = document.createElement('option');
+          option.value = nombreLista;
+          option.textContent = nombreLista.charAt(0).toUpperCase() + nombreLista.slice(1);
+          if (nombreLista === listaActual) option.selected = true;
+          selectListas.appendChild(option);
+        }
+
+        const btnWatchlist = document.createElement('button');
+        btnWatchlist.className = 'watchlist-btn';
+        btnWatchlist.disabled = true;
+        btnWatchlist.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
+
+        function actualizarEstadoBoton() {
+          const listaSeleccionada = selectListas.value;
+          const lista = listasUsuario[listaSeleccionada] || [];
+          const enLista = lista.some(p => p.title === peli.title);
+          btnWatchlist.innerHTML = enLista
+            ? '<i class="fa-solid fa-bookmark"></i>'
+            : '<i class="fa-regular fa-bookmark"></i>';
+          btnWatchlist.disabled = false;
+        }
+
+        selectListas.addEventListener('change', actualizarEstadoBoton);
+
+        btnWatchlist.addEventListener('click', async () => {
+          btnWatchlist.disabled = true;
+          const listaSeleccionada = selectListas.value;
+          const lista = listasUsuario[listaSeleccionada] || [];
+          const enLista = lista.some(p => p.title === peli.title);
+
+          if (!enLista) {
+            console.log(`Añadiendo "${peli.title}" a la lista "${listaSeleccionada}"`);
+            await añadirALista(listaSeleccionada, peli);
+          } else {
+            await quitarDeLista(listaSeleccionada, peli.title);
+          }
+
+          await cargarWatchlist();
+          actualizarEstadoBoton();
+          btnWatchlist.disabled = false;
+        });
+
+        actualizarEstadoBoton();
+
+        acciones = document.createElement('div');
+        acciones.className = 'acciones-watchlist';
+        acciones.appendChild(selectListas);
+        acciones.appendChild(btnWatchlist);
+      }
+
+      // IMAGEN (después de selectListas)
       const img = document.createElement('img');
       img.src = peli.poster || "img/placeholder.png";
       img.alt = peli.title;
@@ -210,97 +289,20 @@ async function buscarPeliculas() {
       };
 
       img.addEventListener('click', () => {
-        const listaSeleccionada = selectListas.value;
+        const listaSeleccionada = selectListas ? selectListas.value : listaActual;
         mostrarModalDetalle(peli, listaSeleccionada);
       });
 
-      const info = document.createElement('div');
-      info.className = "resultado-info";
-      let directorHTML = "";
-      if (peli.directors && peli.directors.length > 0) {
-        directorHTML = peli.directors.map(dir => 
-          `<a href="#" class="enlace-director" data-director="${dir}">${dir}</a>`
-        ).join(', ');
+      // Construir resultado
+      if (acciones) {
+        div.append(img, info, acciones);
       } else {
-        directorHTML = "Desconocido";
+        div.append(img, info);
       }
 
-    info.innerHTML = `
-      <h2> ${peli.title} <span class="anyo">(${peli.year || 'Año deconocido'})</span></h2>
-      <p>Dirigida por: ${directorHTML}</p>
-    `;
-
-    let acciones;
-    if (listasUsuario && !listasUsuario.error) {
-      // Crear el select para elegir la lista (usar listasUsuario keys)
-      const selectListas = document.createElement('select');
-      selectListas.className = 'watchlist-select';
-      selectListas.id = 'watchlist-select';
-
-      for (const nombreLista of Object.keys(listasUsuario)) {
-        const option = document.createElement('option');
-        option.value = nombreLista;
-        option.textContent = nombreLista.charAt(0).toUpperCase() + nombreLista.slice(1);
-        if (nombreLista === listaActual) option.selected = true;
-        selectListas.appendChild(option);
-      }
-
-      // Crear botón para añadir o quitar (bookmark icon)
-      const btnWatchlist = document.createElement('button');
-      btnWatchlist.className = 'watchlist-btn';
-      btnWatchlist.disabled = true; // hasta saber estado
-      btnWatchlist.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
-
-      // Función para actualizar estado (ícono) según si está en lista seleccionada
-      function actualizarEstadoBoton() {
-        const listaSeleccionada = selectListas.value;
-        const lista = listasUsuario[listaSeleccionada] || [];
-        const enLista = lista.some(p => p.title === peli.title);
-        btnWatchlist.innerHTML = enLista
-          ? '<i class="fa-solid fa-bookmark"></i>'
-          : '<i class="fa-regular fa-bookmark"></i>';
-        btnWatchlist.disabled = false;
-      }
-
-      // Actualizar cuando cambie el select
-      selectListas.addEventListener('change', () => {
-        actualizarEstadoBoton();
-      });
-
-      // Acción click botón: añadir o quitar según estado actual
-      btnWatchlist.addEventListener('click', async () => {
-        btnWatchlist.disabled = true;
-        const listaSeleccionada = selectListas.value;
-        const lista = listasUsuario[listaSeleccionada] || [];
-        const enLista = lista.some(p => p.title === peli.title);
-
-        if (!enLista) {
-          console.log(`Añadiendo "${peli.title}" a la lista "${listaSeleccionada}"`);
-          await añadirALista(listaSeleccionada, peli);
-          console.log(`Añadida "${peli.title}" a la lista "${listaSeleccionada}"`);
-        } else {
-          await quitarDeLista(listaSeleccionada, peli.title);
-        }
-        // Recargar listasUsuario
-        await cargarWatchlist();
-
-        actualizarEstadoBoton();
-        btnWatchlist.disabled = false;
-      });
-
-      actualizarEstadoBoton();
-
-      const acciones = document.createElement('div');
-      acciones.className = 'acciones-watchlist';
-      acciones.appendChild(selectListas);
-      acciones.appendChild(btnWatchlist);
-
-      div.append(img, info, acciones);
-    } else {
-
-      div.append(img, info);
-    }
       contenedor.appendChild(div);
+
+      // Enlaces de director
       div.querySelectorAll('.enlace-director').forEach(enlace => {
         enlace.addEventListener('click', async (e) => {
           e.preventDefault();
@@ -316,6 +318,7 @@ async function buscarPeliculas() {
     if (contenedor) contenedor.innerText = "Error al buscar.";
   }
 }
+
 
 function mostrarPeliculasDirector(director, pelis) {
   const contenedor = document.getElementById('resultados');
