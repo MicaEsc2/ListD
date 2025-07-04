@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/profile_style.css">
-    <title>Mi Perfil</title>
+    <title>Perfil</title>
 </head>
 
 <body>
@@ -20,7 +20,12 @@
         </a>
         <label for="busqueda" class="oculto">Buscar</label>
         <input type="text" placeholder="Buscar..." id="busqueda">
-
+        <div id="buscador" style="display: none;">
+            <select id="tipo-busqueda">
+                <option value="peliculas" selected>Películas</option>
+                <option value="usuarios">Usuarios</option>
+            </select>
+        </div>
 
         <div class="nav-icons">
         <!-- Botón toggle modo oscuro/claro -->
@@ -72,13 +77,23 @@
 
             <form id="formDescripcion">
                 <label for="descripcion">Descripción personal:</label>
-                <textarea id="descripcion" name="descripcion" rows="4"></textarea>
+                <textarea id="descripcion" name="descripcion"  maxlength="200"></textarea>
                 <button type="submit">Guardar descripción</button>
             </form>
         </div>
 
+
     </div>
 
+  <footer class="footer">
+    <p>ListD es un proyecto de Micaela Carreño y Adrián Martinez</p>
+    <p>© 2025 MicAdri - Todos los derechos reservados</p>
+    <p>Este sitio web es un proyecto educativo.</p>
+    <p>Contacto: 
+      <a href="mailto:micaela.escar@gmail.com">micaela.escar@gmail.com</a>
+      <a href="mailto:adri@gmail.com">contacto@gmail.com</a>
+    </p>
+  </footer>
 
     <script src="js/login.js"></script>
     <script src="js/watchlist.js"></script>

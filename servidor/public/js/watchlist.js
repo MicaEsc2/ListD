@@ -145,8 +145,21 @@ function mostrarWatchlistsComoCarrusel(modoCompartido = false) {
 
     seccion.appendChild(titulo);
 
-    const carrusel = document.createElement('div');
-    carrusel.className = 'watchlist-carrusel';
+    // Contenedor con botones + carrusel
+const carruselWrapper = document.createElement('div');
+carruselWrapper.className = 'carrusel-wrapper';
+
+const carrusel = document.createElement('div');
+carrusel.className = 'watchlist-carrusel';
+
+const btnIzq = crearBotonCarrusel('left', carrusel);
+const btnDer = crearBotonCarrusel('right', carrusel);
+
+
+// Agregar al wrapper
+carruselWrapper.appendChild(btnIzq);
+carruselWrapper.appendChild(carrusel);
+carruselWrapper.appendChild(btnDer);
 
     if (pelis.length === 0) {
       carrusel.innerHTML = `<p>La lista "${nombreLista}" está vacía.</p>`;
@@ -169,8 +182,58 @@ function mostrarWatchlistsComoCarrusel(modoCompartido = false) {
       });
     }
 
-    seccion.appendChild(carrusel);
+    seccion.appendChild(carruselWrapper);
     contenedor.appendChild(seccion);
+    actualizarVisibilidadBotones();
+
+  });
+}
+let scrollInterval; // global para controlar movimiento continuo
+
+function crearBotonCarrusel(direccion, carrusel) {
+  const btn = document.createElement('button');
+  btn.className = `btn-carrusel ${direccion}`;
+  btn.innerHTML = direccion === 'left' ? '&#10094;' : '&#10095;';
+
+  const scrollStep = direccion === 'left' ? -10 : 10;
+
+  // Scroll continuo en hover
+  btn.addEventListener('mouseenter', () => {
+    scrollInterval = setInterval(() => {
+      carrusel.scrollBy({ left: scrollStep, behavior: 'auto' });
+      actualizarVisibilidadBotones(); // actualiza visibilidad mientras se desplaza
+    }, 20);
+  });
+
+  btn.addEventListener('mouseleave', () => clearInterval(scrollInterval));
+  btn.addEventListener('click', () => {
+    carrusel.scrollBy({ left: scrollStep * 20, behavior: 'smooth' });
+    setTimeout(actualizarVisibilidadBotones, 400);
+  });
+
+  return btn;
+}
+
+function actualizarVisibilidadBotones() {
+  document.querySelectorAll('.carrusel-wrapper').forEach(wrapper => {
+    const carrusel = wrapper.querySelector('.watchlist-carrusel');
+    const btnIzq = wrapper.querySelector('.btn-carrusel.left');
+    const btnDer = wrapper.querySelector('.btn-carrusel.right');
+
+    const scrollLeft = carrusel.scrollLeft;
+    const maxScrollLeft = carrusel.scrollWidth - carrusel.clientWidth;
+
+    if (scrollLeft <= 0) {
+      btnIzq.style.display = 'none';
+    } else {
+      btnIzq.style.display = '';
+    }
+
+    if (scrollLeft >= maxScrollLeft - 1) {
+      btnDer.style.display = 'none';
+    } else {
+      btnDer.style.display = '';
+    }
   });
 }
 

@@ -72,6 +72,7 @@
 }
 .info-container{
   padding: 50px;
+  margin: 20px;
 }
 
 .info-container:not(:first-of-type) {
@@ -167,21 +168,22 @@
   width: 95%;
   max-width: 1200px; /* ancho máximo para pantallas grandes */
   margin: 0 auto; /* centrado horizontal */
-  margin-top: 90px;
+  margin-top: 100px;
 
 }
 
 #users-content>h2 {
   display: block;
   text-align: center;
-  font-size: 1.8em;
-  color: #fff9c6;
-  margin-bottom: 40px;
+  font-size: 2.2em;
+  color: #eefff1;
+  margin-bottom: 30px;
   width: 95%;
+  
 }
 
 #users-content h2 span {
-  color: #ff9800;
+  color: #ffc62b;
   font-weight: bold;
 }
 
@@ -199,14 +201,10 @@ section {
   gap: 20px;
   background-color: #222222;
 }
-section .watchlist-seccion{
-  background-color: #b9b9b9;
-      box-shadow: 0 2px 8px rgba(255, 255, 255, 0.597);
 
-}
 
 section h2 {
-  color: #61995d;
+  color: #bed3ff;
   display: block;
 }
 
@@ -226,12 +224,15 @@ section h2 {
 body.light-mode  #info-list h2 {
   color: #000000;
 }
+body.light-mode section h2 {
+  color: #031341;
+}
 
 body.light-mode #users-content>h2 {
-color: #714607;}
+color: #252525;}
 
 body.light-mode section {
- background-color: #ffffff;
+ background-color: #e5eeff;
  ;
 }
 body.light-mode  section .watchlist-seccion{

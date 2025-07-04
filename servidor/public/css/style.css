@@ -8,8 +8,31 @@ body {
   color: #ffffff;
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* ocupa toda la altura de la ventana */
 
 }
+
+.main-content {
+  flex: 1; 
+}
+/* Scrollbar para todo el documento */
+body::-webkit-scrollbar {
+  width: 8px; /* ancho de la barra */
+  background: transparent; /* fondo transparente */
+}
+
+body::-webkit-scrollbar-track {
+  background: transparent; /* fondo track */
+}
+
+body::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.493); /* color semitransparente del "thumb" */
+  border-radius: 10px;
+  border: 3px solid transparent; /* espacio alrededor del thumb */
+}
+
 h2 {
   margin-top: 0;
 }
@@ -101,6 +124,7 @@ h2 {
 }
 /* Estilos del footer */
 .footer {
+  
   background-color: #1e1e1e;
   color: #ccc;
   text-align: center;
@@ -175,10 +199,10 @@ div form{
 div h2 {
   margin-bottom: 20px;
   text-align: center;
-  color: #b6e3b3;
+  color: #bed3ff;
   font-size: 2em;
 }
-form input {
+#popup-login form input {
   padding: 10px;
   width: 70%;
   border-radius: 20px;
@@ -271,9 +295,6 @@ button[type="submit"]:hover {
   color: white;
 }
 
-.oculto {
-  display: none;
-}
 
 
 .nav.scroll-activo {

@@ -109,12 +109,57 @@
 
   document.getElementById('busqueda').addEventListener('keydown', function (e) {
   if (e.key === 'Enter') {
-    const query = encodeURIComponent(this.value);
-    window.location.href = `search.html?titulo=${query}`;
+        iniciarBusqueda();
+
   }
 });
 
-fetch('/watchlist')
+const inputBusqueda = document.getElementById('busqueda');
+const tipoBusqueda = document.getElementById('tipo-busqueda');
+function iniciarBusqueda() {
+  const query = encodeURIComponent(document.getElementById('busqueda').value.trim());
+  const tipo = tipoBusqueda.value;
+
+
+  if (tipo === 'usuarios') {
+    window.location.href = `search.html?usuario=${query}`;
+  } else {
+    window.location.href = `search.html?titulo=${query}`;
+  }
+}
+
+
+
+// Escuchar cambios en el texto o tipo de búsqueda
+if (inputBusqueda && tipoBusqueda) {
+  inputBusqueda.addEventListener('input', lanzarBusquedaAutomatica);
+  tipoBusqueda.addEventListener('change', lanzarBusquedaAutomatica);
+}
+
+function lanzarBusquedaAutomatica() {
+   if (!inputBusqueda || !tipoBusqueda) return; 
+  const query = encodeURIComponent(inputBusqueda.value.trim());
+  const tipo = tipoBusqueda.value;
+
+  if (!query) return;
+
+  // Actualiza la URL (sin recargar la página)
+  const nuevaURL = tipo === 'usuarios'
+    ? `search.html?usuario=${query}`
+    : `search.html?titulo=${query}`;
+
+  history.replaceState(null, '', nuevaURL);
+
+  // Lanza la búsqueda adecuada
+  if (tipo === 'usuarios') {
+    buscarUsuarios(decodeURIComponent(query));
+  } else {
+    buscarPeliculas(decodeURIComponent(query));
+  }
+}
+
+
+fetch('/watchlist', { credentials: 'include' })
   .then(res => res.json())
   .then(data => {
     listasUsuario = data;
@@ -185,6 +230,8 @@ async function buscarPeliculas() {
       <p>Dirigida por: ${directorHTML}</p>
     `;
 
+    let acciones;
+    if (listasUsuario && !listasUsuario.error) {
       // Crear el select para elegir la lista (usar listasUsuario keys)
       const selectListas = document.createElement('select');
       selectListas.className = 'watchlist-select';
@@ -249,6 +296,10 @@ async function buscarPeliculas() {
       acciones.appendChild(btnWatchlist);
 
       div.append(img, info, acciones);
+    } else {
+
+      div.append(img, info);
+    }
       contenedor.appendChild(div);
       div.querySelectorAll('.enlace-director').forEach(enlace => {
         enlace.addEventListener('click', async (e) => {
@@ -386,11 +437,62 @@ function mostrarPeliculasDirector(director, pelis) {
 window.addEventListener('DOMContentLoaded', async () => {
   if (window.location.pathname.includes("search.html")) {
     await cargarWatchlist();
-    console.log("listasUsuario:", listasUsuario); 
-    buscarPeliculas();
+    const params = new URLSearchParams(window.location.search);
+    const titulo = params.get('titulo');
+    const usuario = params.get('usuario');
+
+    if (titulo) {
+      buscarPeliculas(titulo);
+      document.getElementById('tipo-busqueda').value = 'peliculas';
+      document.getElementById('busqueda').value = decodeURIComponent(titulo);
+    } else if (usuario) {
+      buscarUsuarios(usuario); // tendrás que definir esta función
+      document.getElementById('tipo-busqueda').value = 'usuarios';
+      document.getElementById('busqueda').value = decodeURIComponent(usuario);
+    }
   }
 });
 
+async function buscarUsuarios(nombre) {
+  try {
+    const res = await fetch(`/buscar_usuarios?nombre=${encodeURIComponent(nombre)}`);
+    const usuarios = await res.json();
+
+    const contenedor = document.getElementById('resultados');
+    contenedor.innerHTML = "";
+    console.log("Usuarios encontrados:", usuarios);
+
+    if (!usuarios.length) {
+      contenedor.innerText = "No se encontraron usuarios.";
+      return;
+    }
+
+    for (const user of usuarios) {
+      const div = document.createElement('div');
+      div.className = "resultado";
+
+      div.innerHTML = `
+        <h2><i class="fa-regular fa-user"></i> ${user.username}</h2>
+        <p>${user.descripcion || 'Sin descripción'}</p>
+        <button class="btn-ver-perfil" data-username="${user.username}">Ver perfil</button>
+      `;
+
+      contenedor.appendChild(div);
+       // Aquí asignamos los event listeners a los botones
+    document.querySelectorAll('.btn-ver-perfil').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const username = btn.dataset.username;
+        window.history.replaceState(null, "", `profile.html?username=${username}`);
+        window.location.href = `profile.html?username=${username}`;
+      });
+    });
+    
+    }
+  } catch (error) {
+    console.error("Error buscando usuarios:", error);
+    document.getElementById('resultados').innerText = "Error al buscar usuarios.";
+  }
+}
 
 //window.addEventListener('load', buscarPeliculas);
 

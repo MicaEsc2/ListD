@@ -143,6 +143,32 @@ app.get('/buscar', async (req, res) => {
     res.status(500).json({ error: 'Error en el servidor' });
   }
 });
+app.get('/buscar_usuarios', async (req, res) => {
+  const nombre = req.query.nombre;
+  if (!nombre) {
+    return res.status(400).json({ error: 'Falta el parámetro nombre' });
+  }
+
+  try {
+    const db = client.db("sample_mflix");
+    const usuarios = db.collection("usuarios");
+
+    const re = new RegExp(nombre, 'i'); // búsqueda insensible a mayúsculas
+    const resultados = await usuarios.find(
+      { username: { $regex: re } }
+    ).project({
+      _id: 0,
+      username: 1,
+      descripcion: 1,
+      fotoPerfilUrl: 1
+    }).limit(20).toArray();
+
+    res.json(resultados);
+  } catch (error) {
+    console.error("Error buscando usuarios:", error);
+    res.status(500).json({ error: 'Error en el servidor' });
+  }
+});
 
 /**************************************************************
  *                  FUNCIONES DE CONSULTA MONGODB             *

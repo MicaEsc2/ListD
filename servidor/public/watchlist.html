@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/watchlist_style.css">
   <link rel="stylesheet" href="css/search_styles.css">
 
-  <title>ListD</title>
+  <title>Watchlists</title>
 </head>
 
 <body>
@@ -22,7 +22,12 @@
     </a>
     <label for="busqueda" class="oculto">Buscar</label>
     <input type="text" placeholder="Buscar..." id="busqueda">
-
+    <div id="buscador" style="display: none;">
+      <select id="tipo-busqueda">
+        <option value="peliculas" selected>Películas</option>
+        <option value="usuarios">Usuarios</option>
+      </select>
+    </div>
 
     <div class="nav-icons">
       <!-- Botón toggle modo oscuro/claro -->
@@ -52,41 +57,50 @@
   <div class="main-content" style="margin-top: 100px;">
     <div class="container">
       <div id="watchlist-title">
-                <h1>Mis Watchlist</h1>
-                <div id="selector-listas" style="margin-bottom: 20px;"></div>
+        <h1>Mis Watchlist</h1>
+        <div id="selector-listas" style="margin-bottom: 20px;"></div>
 
-        </div>
-        <div id="watchlist-carousel-container" class="carousel-wrapper">
-          <!-- JavaScript insertará aquí cada carrusel de lista -->
-        </div>
+      </div>
+      <div id="watchlist-carousel-container" class="carousel-wrapper">
+        <!-- JavaScript insertará aquí cada carrusel de lista -->
       </div>
     </div>
-
-    <!-- MODAL DE DETALLES -->
-    <div id="widget-detalle" class="widget oculto">
-      <div class="widget-contenido">
-        <span class="cerrar-widget">&times;</span>
-        <div class="widget-poster">
-          <img id="widget-img" src="" alt="Poster">
-        </div>
-        <div class="widget-info">
-          <h2 id="widget-titulo"></h2>
-          <p><strong>Año:</strong> <span id="widget-year"></span></p>
-          <p><strong>Director:</strong> <span id="widget-director"></span></p>
-          <p><strong>Géneros:</strong> <span id="widget-genres"></span></p>
-          <p><strong>Sinopsis:</strong> <span id="widget-plot"></span></p>
-          <button id="btn-eliminar-peli" class="btn-eliminar">Eliminar de la lista</button>
-        </div>
-      </div>
-    </div>
-
   </div>
+
+  <!-- MODAL DE DETALLES -->
+  <div id="widget-detalle" class="widget oculto">
+    <div class="widget-contenido">
+      <span class="cerrar-widget">&times;</span>
+      <div class="widget-poster">
+        <img id="widget-img" src="" alt="Poster">
+      </div>
+      <div class="widget-info">
+        <h2 id="widget-titulo"></h2>
+        <p><strong>Año:</strong> <span id="widget-year"></span></p>
+        <p><strong>Director:</strong> <span id="widget-director"></span></p>
+        <p><strong>Géneros:</strong> <span id="widget-genres"></span></p>
+        <p><strong>Sinopsis:</strong> <span id="widget-plot"></span></p>
+        <button id="btn-eliminar-peli" class="btn-eliminar">Eliminar de la lista</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>ListD es un proyecto de Micaela Carreño y Adrián Martinez</p>
+    <p>© 2025 MicAdri - Todos los derechos reservados</p>
+    <p>Este sitio web es un proyecto educativo.</p>
+    <p>Contacto:
+      <a href="mailto:micaela.escar@gmail.com">micaela.escar@gmail.com</a>
+      <a href="mailto:adri@gmail.com">contacto@gmail.com</a>
+    </p>
+  </footer>
+
   <script src="js/darkmode.js"></script>
   <script src="js/login.js" defer></script>
   <script src="js/watchlist.js"></script>
   <script src="js/cine.js"></script>
 
-  
+
 </body>
 
 </html>
