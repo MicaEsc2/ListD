@@ -256,7 +256,7 @@ app.post('/registro', async (req, res) => {
       password: hash,
       watchlists: [
         { nombre: "Favoritas", peliculas: [] },
-        { nombre: "Ver luego", peliculas: [] }
+        { nombre: "Ver más tarde", peliculas: [] }
       ] });
 
     res.status(201).json({ mensaje: 'Usuario registrado exitosamente' });
@@ -528,7 +528,7 @@ app.delete('/watchlist/eliminar', authMiddleware, async (req, res) => {
   const { nombre, titulo } = req.body;
   if (!nombre || !titulo) return res.status(400).json({ error: 'Datos faltantes' });
   console.log("Eliminando película de watchlist:", nombre, titulo);
-  const listasProtegidas = ['Favoritas', 'Para ver luego'];
+  const listasProtegidas = ['Favoritas', 'Ver más tarde'];
   if (listasProtegidas.includes(nombre)) {
     return res.status(403).json({ error: 'No se puede eliminar esta lista predeterminada' });
   }
@@ -576,11 +576,16 @@ app.delete('/watchlist', authMiddleware, async (req, res) => {
   const { nombre } = req.body;
   if (!nombre) return res.status(400).json({ error: 'Nombre requerido' });
 
+  const listasProtegidas = ['Favoritas', 'Ver más tarde'];
+  if (listasProtegidas.includes(nombre)) {
+    return res.status(403).json({ error: 'No se puede eliminar esta lista predeterminada' });
+  }
+
   const db = client.db("sample_mflix");
 
   try {
     await db.collection('usuarios').updateOne(
-      { mail: nombre.usuario.mail },
+      { mail: req.session.usuario.mail },
       { $pull: { watchlists: { nombre } } }
     );
     res.json({ mensaje: 'Watchlist eliminada' });

@@ -263,7 +263,17 @@
 }
 
 /*****************************************************************************************************************/
-
+/* Botón Eliminar Lista */
+.btn-eliminar-lista {
+  background-color: #e74c3c; 
+  color: white;
+  border: none;
+  padding: 6px 8px;
+  font-size: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
 /* Botón Compartir */
 .btn-compartir {
   background-color: #6382dd; 
@@ -298,7 +308,7 @@ body.light-mode  .main-content h1{
 }
 
 body.light-mode #selector-listas button:last-child {
-  background-color: #354c92; /* verde agradable */
+  background-color: #354c92; 
 }
 
 body.light-mode #selector-listas button:last-child:hover {

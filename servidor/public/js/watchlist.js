@@ -125,11 +125,48 @@ function mostrarWatchlistsComoCarrusel(modoCompartido = false) {
     titulo.style.alignItems = 'center';
     titulo.style.justifyContent = 'space-between';
 
+    // Contenedor de nombre + botón eliminar
+const contNombre = document.createElement('div');
+contNombre.style.display = 'flex';
+contNombre.style.alignItems = 'center';
+contNombre.style.gap = '10px';
     // Texto del nombre
     const nombreSpan = document.createElement('span');
     nombreSpan.textContent = nombreLista;
-    titulo.appendChild(nombreSpan);
+contNombre.appendChild(nombreSpan);
 
+// Botón eliminar lista (sólo si no es modo compartido)
+if (!modoCompartido && window.usuarioLogueado && !['Favoritas', 'Ver más tarde'].includes(nombreLista)) {
+  const btnEliminarLista = document.createElement('button');
+  btnEliminarLista.innerHTML = '<i class="fas fa-trash-alt"></i>';
+  btnEliminarLista.title = 'Eliminar esta lista';
+  btnEliminarLista.className = 'btn-eliminar-lista';
+  btnEliminarLista.onclick = async () => {
+    if (confirm(`¿Seguro que quieres eliminar la lista "${nombreLista}"?`)) {
+      try {
+        const res = await fetch('/watchlist', {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre: nombreLista })
+        });
+        if (!res.ok) throw new Error('Error eliminando lista');
+        delete listasUsuario[nombreLista];
+        if (listaActual === nombreLista) {
+          listaActual = Object.keys(listasUsuario)[0] || 'pelis favoritas';
+        }
+        mostrarSelectorListas();
+        mostrarWatchlistsComoCarrusel();
+      } catch (err) {
+        console.error('Error eliminando lista:', err);
+        alert('No se pudo eliminar la lista.');
+      }
+    }
+  };
+  contNombre.appendChild(btnEliminarLista);
+}
+
+titulo.appendChild(contNombre);
 
     // Solo mostrar botón compartir si NO es modo compartido
     if (!modoCompartido && window.usuarioLogueado) {
