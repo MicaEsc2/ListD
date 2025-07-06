@@ -1,122 +1,224 @@
-
-
+/* ------------------------------------------------------- */
+/* Contenedor Principal */
 .content {
-    width: 95%;
-    max-width: 1200px;
-    margin: 10px auto;
-    box-sizing: border-box;
-    margin-top: 100px;
+  width: 100%;
+  padding: 20px;
+  margin: 80px auto;
+  box-sizing: border-box;
 }
 
+/* ------------------------------------------------------- */
+/* Título Principal */
 .main-content h1 {
-    font-size: 2.5em;
-    color: #bed3ff;
-    text-align: left;
-    margin-bottom: 30px;
+  font-size: 2.5em;
+  color: #bed3ff;
+  text-align: left;
+  margin-bottom: 30px;
 }
-.profile-data{
-    display: flex;
-    background-color: rgb(37, 37, 37);
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgb(0, 0, 0);
 
+/* ------------------------------------------------------- */
+/* Perfil del Usuario */
+.profile-data {
+  display: flex;
+  background-color: rgb(37, 37, 37);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgb(0, 0, 0);
 }
+
+/* Foto del Perfil */
 .foto-container {
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    width: 30%;
-}
-
-.info-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: left;
-    align-items: flex-start;
-    padding: 20px;
-
-}
-    
-.info-container p{
-    font-size: 1.2em;
-    margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  width: 30%;
 }
 
 #fotoPerfil {
-    display: block;
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #557ed6;
+  display: block;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #2b54ad;
 }
 
+/* Formulario de Subida de Foto */
 #formFoto input[type="file"] {
-    margin-bottom: 10px;
-    margin-top: 10px;
-    font-family: inherit;
+  margin: 10px 0;
+  font-family: inherit;
 }
 
-#formFoto input[type="file"]::file-selector-button, #btnSubirFoto {
-    background-color: #153d94;
-    color: white;
-    padding: 8px 16px;
-    border-radius: 5em;
-    border: none;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    margin: 0;
-    font-size: 15px;
+#formFoto input[type="file"]::file-selector-button,
+#btnSubirFoto {
+  background-color: #6382dd;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 5em;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  font-size: 15px;
 }
 
-#btnSubirFoto:hover, #formFoto input[type="file"]::file-selector-button:hover    {
-    background-color: #5782df83;
-    transform: scale(.98);
-
+#btnSubirFoto:hover,
+#formFoto input[type="file"]::file-selector-button:hover {
+  background-color: #4b69c4;
+  transform: scale(0.98);
 }
 
+/* ------------------------------------------------------- */
+/* Información del Perfil */
+.info-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 20px;
+}
 
+.info-container p {
+  font-size: 1.2em;
+  margin-top: 20px;
+}
+
+/* ------------------------------------------------------- */
+/* Formulario de Descripción */
 #formDescripcion {
-    margin-top: 20px;
-    display: flex;
-    background-color: rgba(41, 41, 41, 0.5);
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgb(27, 27, 27);
-    padding: 20px;
+  margin-top: 20px;
+  display: flex;
+  background-color: rgba(41, 41, 41, 0.5);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgb(27, 27, 27);
+  padding: 20px;
 }
+
 #formDescripcion label {
-    display: block; 
-    margin: 20px 0;
-    font-weight: bold;
+  display: block;
+  margin: 20px 0;
+  font-weight: bold;
 }
 
 #formDescripcion textarea {
-    width: 100%;
-    display: block;
-    max-width: 100%; 
-    max-height: 200px;
-    resize: vertical;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    font-family: inherit;
-    box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: 200px;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-family: inherit;
+  box-sizing: border-box;
 }
 
 #formDescripcion button {
-    margin: 20px 0;
-    background-color: #153d94;
-    color: white;
-    padding: 12px 24px;
-    border-radius: 5em;
-    border: none;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s;
-
+  margin: 20px 0;
+  background-color: #6382dd;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 5em;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
 }
 
 #formDescripcion button:hover {
-    background-color: #5782df83;
-    transform: scale(1.03);
+  background-color: #4b69c4;
+  transform: scale(1.03);
+}
+
+/* ------------------------------------------------------- */
+/* Modo Claro */
+body.light-mode .main-content h1 {
+  color: #344ec2;
+}
+
+body.light-mode .profile-data {
+  background-color: rgb(194, 194, 194);
+  box-shadow: 0 2px 10px rgb(136, 136, 136);
+}
+
+body.light-mode #formDescripcion {
+  background-color: rgb(235, 235, 235);
+  box-shadow: 0 2px 10px rgb(200, 200, 200);
+}
+
+body.light-mode #formDescripcion button,
+body.light-mode #formFoto input[type="file"]::file-selector-button,
+body.light-mode #btnSubirFoto {
+  background-color: #153d94;
+}
+
+body.light-mode #formDescripcion button:hover,
+body.light-mode #btnSubirFoto:hover,
+body.light-mode #formFoto input[type="file"]::file-selector-button:hover {
+  background-color: #5782df83;
+}
+
+/* ------------------------------------------------------- */
+/* Media queries */
+
+@media (max-width: 768px) {
+  .content {
+    margin: 90px 10px;
+    padding: 15px;
+  }
+
+  .main-content h1 {
+    font-size: 2em;
+    text-align: center;
+  }
+
+  .profile-data {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .foto-container {
+    width: 100%;
+    align-items: center;
+    padding: 10px 0;
+  }
+
+  #fotoPerfil {
+    width: 120px;
+    height: 120px;
+  }
+
+  #formFoto input[type="file"]::file-selector-button,
+  #btnSubirFoto {
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+  #formFoto{
+    display: flex !important;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .info-container {
+    width: 100%;
+    align-items: center;
+    padding: 15px;
+    text-align: center;
+  }
+
+  .info-container p {
+    font-size: 1em;
+    margin-top: 15px;
+  }
+
+  #formDescripcion {
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  #formDescripcion textarea {
+    font-size: 14px;
+  }
+
+  #formDescripcion button {
+    width: 100%;
+    font-size: 15px;
+  }
 }

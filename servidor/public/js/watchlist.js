@@ -15,7 +15,7 @@ async function cargarWatchlist() {
       const res = await fetch(`/watchlist/${usuarioCompartido}/${listaCompartida}`);
       if (!res.ok) {
         const errorTexto = await res.text();
-  throw new Error(`Error ${res.status}: ${errorTexto}`);
+        throw new Error(`Error ${res.status}: ${errorTexto}`);
       }
 
       const data = await res.json();
@@ -81,7 +81,13 @@ function mostrarSelectorListas() {
 
 function mostrarModalDetalle(peli, nombreLista) {
   // Rellenar datos
-  document.getElementById('widget-img').src = peli.poster || 'img/placeholder.png';
+  const img = document.getElementById('widget-img');
+  img.src = peli.poster || 'img/placeholder.png';
+  img.onerror = function () {
+    this.onerror = null;
+    this.src = 'img/placeholder.png';
+  };
+
   document.getElementById('widget-titulo').innerHTML = peli.title;
   document.getElementById('widget-year').innerHTML = (peli.year || 'N/A') + '<br>' + '<br>';
   document.getElementById('widget-director').innerHTML = (peli.directors || 'Desconocido') + '<br>' + '<br>';
@@ -146,20 +152,20 @@ function mostrarWatchlistsComoCarrusel(modoCompartido = false) {
     seccion.appendChild(titulo);
 
     // Contenedor con botones + carrusel
-const carruselWrapper = document.createElement('div');
-carruselWrapper.className = 'carrusel-wrapper';
+    const carruselWrapper = document.createElement('div');
+    carruselWrapper.className = 'carrusel-wrapper';
 
-const carrusel = document.createElement('div');
-carrusel.className = 'watchlist-carrusel';
+    const carrusel = document.createElement('div');
+    carrusel.className = 'watchlist-carrusel';
 
-const btnIzq = crearBotonCarrusel('left', carrusel);
-const btnDer = crearBotonCarrusel('right', carrusel);
+    const btnIzq = crearBotonCarrusel('left', carrusel);
+    const btnDer = crearBotonCarrusel('right', carrusel);
 
 
-// Agregar al wrapper
-carruselWrapper.appendChild(btnIzq);
-carruselWrapper.appendChild(carrusel);
-carruselWrapper.appendChild(btnDer);
+    // Agregar al wrapper
+    carruselWrapper.appendChild(btnIzq);
+    carruselWrapper.appendChild(carrusel);
+    carruselWrapper.appendChild(btnDer);
 
     if (pelis.length === 0) {
       carrusel.innerHTML = `<p>La lista "${nombreLista}" está vacía.</p>`;
@@ -168,16 +174,31 @@ carruselWrapper.appendChild(btnDer);
         const card = document.createElement('div');
         card.className = 'peli-carrusel';
 
+        const imgWrapper = document.createElement('div');
+        imgWrapper.className = 'img-wrapper';
+
         const img = document.createElement('img');
         img.src = peli.poster || 'img/placeholder.png';
         img.alt = peli.title;
         img.title = peli.title;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = 'img/placeholder.png';
+        };
+
+        const overlay = document.createElement('div');
+        overlay.className = 'titulo-overlay';
+        overlay.textContent = peli.title;
+
+        imgWrapper.appendChild(img);
+        imgWrapper.appendChild(overlay);
+        card.appendChild(imgWrapper);
 
         card.addEventListener('click', () => {
           mostrarModalDetalle(peli, nombreLista);
         });
 
-        card.appendChild(img);
+
         carrusel.appendChild(card);
       });
     }

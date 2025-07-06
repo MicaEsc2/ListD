@@ -17,6 +17,7 @@ body {
 .main-content {
   flex: 1; 
 }
+
 /* Scrollbar para todo el documento */
 body::-webkit-scrollbar {
   width: 8px; /* ancho de la barra */
@@ -73,7 +74,7 @@ h2 {
 }
 
 #busqueda::placeholder {
-  color: #aaa; /* o el color que quieras */
+  color: #aaa; 
 }
 
 
@@ -144,6 +145,38 @@ h2 {
   color: #66d9ff;
 }
 
+/* ------------------------------------------------------- */
+/* Responsive styles */
+@media (max-width: 768px) {
+  .nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    padding: 10px;
+  }
+
+  .nav > a > img {
+    width: 140px;
+  }
+
+  #busqueda {
+    width: 140px;
+    font-size: 14px;
+  }
+
+  .nav-icons {
+    gap: 15px;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  #img-perfil-nav {
+    width: 28px;
+    height: 28px;
+  }
+}
 @media (max-width: 600px) {
   .footer {
     font-size: 13px;
@@ -218,7 +251,7 @@ form input[type="password"] {
 }
 
 button[type="submit"] {
-  background-color: #63c867; /* verde */
+  background-color: #8ca9ff; /* verde */
   border: none;
   padding: 10px;
   margin-inline: auto;
@@ -229,7 +262,8 @@ button[type="submit"] {
 }
 
 button[type="submit"]:hover {
-  background-color: #62c067; /* verde más oscuro */
+  background-color: #b6c8ff; 
+  transition: background-color 0.3s;
 }
 
 
@@ -281,8 +315,12 @@ button[type="submit"]:hover {
   width: 150px;
 }
 #ir-a-registro, #ir-a-login{
-  color: #7cd4ece8;
+  color: #ffe2ade8;
 }
+#ir-a-registro:hover, #ir-a-login:hover {
+  color: #fcbe61;
+}
+
 .menu-perfil a {
   text-decoration: none;
   color: black;
@@ -345,7 +383,7 @@ body.light-mode .popup-contenido {
 }
 
 body.light-mode div h2 {
-  color: #08600b;
+  color: #0e2b83;
 }
 body.light-mode  form input[type="text"],
 body.light-mode form input[type="email"],
@@ -356,8 +394,12 @@ body.light-mode form input {
   color: #1c1c1c;
 }
 body.light-mode  #ir-a-registro, #ir-a-login{
-  color: #0b708be8;
+  color: #dd9000e8;
 }
+body.light-mode #ir-a-registro:hover, #ir-a-login:hover {
+  color: #c07504;
+}
+
 body.light-mode  .main-content{
   color: #151515;
 }
@@ -367,3 +409,8 @@ body.light-mode .nav:hover {
   si */
   transition: background-color 0.3s;}
 
+body.light-mode  .main-content{
+  color: #151515;
+}
+body.light-mode #popup-login form input {
+  color: #2e2e2e;}

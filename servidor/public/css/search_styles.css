@@ -1,20 +1,23 @@
-.main-content>h2{
-  margin-top: 100px; /* evitar nav*/
+/* ------------------------------------------------------- */
+/* Main Content */
+.main-content > h2 {
+  margin-top: 100px; /* evitar nav */
 }
 
-
+/* ------------------------------------------------------- */
 /* Watchlist Container */
-  container{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 20px;
-  }
+container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 20px;
+}
 
-/*Lin del director */
-.enlace-director  {
+/* ------------------------------------------------------- */
+/* Enlace Director */
+.enlace-director {
   color: #777;
   text-decoration: none;
   cursor: pointer;
@@ -26,12 +29,15 @@
   text-decoration: underline;
 }
 
-.nombre-director { /*En el texto Peliculas diregidas por...director */
+.nombre-director {
+  /* En el texto Películas dirigidas por...director */
   color: #3498fc;
 }
 
-
-.resultado-container, h2 {
+/* ------------------------------------------------------- */
+/* Resultado Listado */
+.resultado-container,
+h2 {
   display: flex;
   flex-direction: column;
   gap: 25px;
@@ -42,9 +48,9 @@
 
 .resultado {
   display: flex;
-  background-color: #fff;
+  background-color: #d3d3d3;
   border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(255, 255, 255, 0.356);
   overflow: hidden;
   transition: transform 0.2s ease;
 }
@@ -57,6 +63,7 @@
   width: 110px;
   object-fit: cover;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .resultado-info {
@@ -68,13 +75,11 @@
   align-items: flex-start;
 }
 
-
 .resultado-info h2 {
   font-size: 20px;
   color: #1e2a38;
   display: inline;
 }
-
 
 .resultado-info .anyo {
   font-size: 14px;
@@ -87,6 +92,13 @@
   color: #555;
 }
 
+.resultado h2 {
+  font-size: 1.5em;
+  margin: 10px;
+}
+
+/* ------------------------------------------------------- */
+/* Acciones por Resultado */
 .resultado-acciones {
   padding: 15px;
   display: flex;
@@ -106,9 +118,38 @@
   justify-content: center;
   gap: 10px;
 }
-/*Estilos selec*/
+
+/* ------------------------------------------------------- */
+/* Botón Ver Perfil */
+.btn-ver-perfil {
+  margin: 20px 0 20px auto;
+  background-color: #6382dd;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.btn-ver-perfil:hover {
+  background-color: #4b69c4;
+}
+
+/* ------------------------------------------------------- */
+/* Avatar Perfil (.shtml) */
+.avatar-perfil.shtml {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 0;
+}
+
+/* ------------------------------------------------------- */
+/* Selector Watchlist */
 .watchlist-select {
-  margin:  10px 0;
+  margin: 10px 0;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid #ccc;
@@ -117,14 +158,14 @@
   color: #ffffff;
   outline: none;
   appearance: none;
+  min-width: 180px;
+  max-width: 100%;
+  width: auto;
   background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 8L0 0h12L6 8z' fill='%23333'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 12px;
   transition: border-color 0.3s;
-  min-width: 180px;
-  max-width: 100%;
-  width: auto;
 }
 
 .watchlist-select:hover {
@@ -135,10 +176,10 @@
   border-color: #007bff;
 }
 
-/*Estilos save*/
+/* ------------------------------------------------------- */
+/* Botón Save (Icono) */
 .watchlist-btn {
-  margin:  5px 0;
-  margin-right: 10px;
+  margin: 5px 10px 5px 0;
   background: none;
   border: none;
   font-size: 26px;
@@ -158,10 +199,10 @@
   cursor: default;
 }
 
-/* Buscador usuarios */
+/* ------------------------------------------------------- */
+/* Buscador de Usuarios */
 #tipo-busqueda {
-  margin: 0px 20px;
-
+  margin: 0 20px 20px;
   padding: 6px 20px;
   border-radius: 8px;
   border: none;
@@ -172,8 +213,106 @@
   outline: none;
   cursor: pointer;
   transition: background-color 0.3s ease;
-  margin-bottom: 20px;
 }
+
 #tipo-busqueda:hover {
   background-color: #4b69c4;
+}
+
+/* ------------------------------------------------------- */
+/* Modo Claro */
+body.light-mode .resultado {
+  background-color: #f0f0f0;
+  box-shadow: 0 2px 6px rgba(80, 80, 80, 0.356);
+}
+
+body.light-mode .resultado-info h2 {
+  color: #2e2e2e;
+}
+
+/* ------------------------------------------------------- */
+/* Media queries */
+@media (max-width: 768px) {
+
+  .container {
+    padding: 0 10px;
+  }
+
+  .main-content > h2 {
+    font-size: 1.8em;
+    margin-top: 80px;
+    text-align: center;
+  }
+
+  /* Tarjeta de resultado */
+  .resultado {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .resultado img {
+    width: auto;
+    max-width: 160px;  /* Limita el tamaño */
+    height: auto;
+    margin: 0 auto;
+    border-radius: 10px;
+  }
+
+  .resultado-info {
+    align-items: center;
+    padding: 10px;
+  }
+
+  .resultado-info h2 {
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .resultado-info .anyo {
+    margin-left: 0;
+  }
+
+  .resultado-info p {
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* Botón ver perfil */
+  .btn-ver-perfil {
+    margin: 15px auto 10px auto;
+    width: 90%;
+    font-size: 15px;
+  }
+
+  /* Acciones */
+  .resultado-acciones {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .resultado-acciones .icono {
+    width: 60px;
+    height: 60px;
+  }
+
+  .watchlist-btn {
+    font-size: 22px;
+  }
+
+  /* Selector y botón búsqueda */
+  .watchlist-select,
+  #tipo-busqueda {
+    font-size: 13px;
+    padding: 6px 14px;
+    width: 100%;
+    max-width: 260px;
+  }
+
+  /* Avatar */
+  .avatar-perfil.shtml {
+    width: 70px;
+    height: 70px;
+  }
 }

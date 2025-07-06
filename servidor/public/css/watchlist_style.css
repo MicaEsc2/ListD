@@ -1,9 +1,8 @@
 /* Watchlist Container */
 .container{
-    width: 95%;
-    max-width: 1200px;
-    margin: 10px auto;
+    width: 100%;
     box-sizing: border-box;
+    padding: 0 20px;
 }
 
 .main-content h1 {
@@ -32,6 +31,13 @@
   width: 120px;
   transition: transform 0.3s ease;
   cursor: pointer;
+  position: relative;
+}
+
+.img-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
 }
 
 /* Imagen dentro de la tarjeta */
@@ -43,9 +49,9 @@
 }
 
 /* Efecto al hacer hover */
-.peli-carrusel:hover img {
+.peli-carrusel:hover {
   transform: scale(1.1);
-  z-index: 10;
+  z-index: 0;
 }
 
 /*****************************************************************************************************************/
@@ -110,7 +116,7 @@
 
 /* Película en watchlist (placeholder) */
 #watchlist .pelicula {
-    background-color: #1e9415;
+    background-color: #152c94;
     color: white;
     border-radius: 10px;
     padding: 16px;
@@ -122,6 +128,28 @@
 #watchlist .pelicula:hover {
     transform: scale(1.03);
 }
+
+.titulo-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 6px 8px;
+  background-color: rgba(50, 50, 50, 0.575); 
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.peli-carrusel:hover .titulo-overlay {
+  opacity: 1;
+}
+
 
 /*****************************************************************************************************************/
 
@@ -256,9 +284,6 @@
 
 /* Responsive */
 @media (max-width: 600px) {
-  .main-content {
-    padding: 20px;
-  }
 
   #watchlist .pelicula {
     width: 100%;
@@ -283,4 +308,75 @@ body.light-mode #selector-listas button:last-child:hover {
 body.light-mode #watchlist-carousel-container .watchlist-seccion {
   background-color: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+
+/*****************************************************************************************************************/
+/* Media quueris */
+@media (max-width: 768px) {
+
+  /* Carrusel de películas */
+  .watchlist-carrusel {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .peli-carrusel {
+    width: 100px;
+  }
+
+  .peli-carrusel:hover {
+    transform: scale(1.05);
+  }
+
+  .titulo-overlay {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  /* Widget de detalles */
+  .widget-contenido {
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    gap: 15px;
+  }
+
+  .widget-poster img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .widget-info {
+    width: 100%;
+    max-height: 200px;
+  }
+
+  /* Botones */
+  .btn-eliminar, .btn-compartir {
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 8px;
+  }
+
+  /* Selector listas */
+  #selector-listas button:last-child {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+
+  /* Ajustes visuales generales */
+  .watchlist-carousel-container {
+    padding: 15px;
+  }
+
+  .watchlist-seccion h3 {
+    font-size: 1.2rem;
+    margin-left: 10px;
+  }
+
+  .container {
+    padding: 0 10px;
+  }
+
 }

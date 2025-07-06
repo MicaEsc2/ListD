@@ -108,10 +108,10 @@
           <h3>¿Qué se puede hacer?</h3>
           <p>
           <ul class="fa-ul">
-            <li><i class="fas fa-bookmark fa-li"></i>Guardar películas en listas privadas o públicas.</li>
+            <li><i class="fas fa-bookmark fa-li"></i>Guardar tus películas favoritas en listas.</li>
             <li><i class="fas fa-share-alt fa-li"></i>Compartir tus listas con otros usuarios.</li>
-            <li><i class="fas fa-star fa-li"></i>Descubrir películas populares y ver qué opinan otros.</li>
-            <li><i class="fas fa-user fa-li"></i>Personalizar tu perfil y seguir a otros cinéfilos.</li>
+            <li><i class="fas fa-star fa-li"></i>Descubrir películas populares y personalizar tu perfil.</li>
+            <li><i class="fas fa-moon fa-li"></i>Activar el modo oscuro para una experiencia más cómoda.</li>
           </ul>
           </p>
         </div>
@@ -125,7 +125,7 @@
             <li><i class="fas fa-magic fa-li"></i>Recomendaciones automáticas según tus gustos.</li>
             <li><i class="fas fa-tv fa-li"></i>Integración con plataformas de streaming.</li>
             <li><i class="fas fa-star-half-alt fa-li"></i>Sistema de valoraciones y reseñas.</li>
-            <li><i class="fas fa-moon fa-li"></i>Modo oscuro y más personalización del perfil.</li>
+            <li><i class="fas fa-user fa-li"></i>Poder perspnalizar aún más tu perfil y seguir a otros cinéfilos.</li>
           </ul>
 
 
@@ -155,14 +155,16 @@
       <section id="recomendaciones-usuario">
         <h2>Recomendados para ti</h2>
         <div id="contenedor-recomendaciones">
-          <!-- JS inserta recomendaciones personalizadas -->
+          <!-- JS inserta recomendaciones personalizadas prox.-->
+           <p style="font-style: italic;"> Próximamente podrás ver aquí películas recomendadas según tus gustos.</p>
         </div>
       </section>
 
       <section id="historial-reciente">
         <h2>Recientemente visto</h2>
         <div id="contenedor-historial">
-          <!-- JS inserta historial reciente -->
+          <!-- JS inserta historial reciente prox. -->
+          <p style="font-style: italic;"> Próximamente podrás ver aquí las últimas películas que has visto.</p>
         </div>
       </section>
       </section>
@@ -275,15 +277,6 @@
 
     cargarDestacadas();
   </script>-->
-
-  <script>
-    window.addEventListener('scroll', function () {
-      const nav = document.querySelector('.nav');
-      nav.classList.toggle('scroll-activo', window.scrollY > 50);
-    });
-
-    
-  </script>
 
 </body>
 

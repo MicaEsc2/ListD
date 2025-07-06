@@ -38,4 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         updateLogo(isLight);
     });
+    window.addEventListener('scroll', function () {
+        const nav = document.querySelector('.nav');
+        nav.classList.toggle('scroll-activo', window.scrollY > 50);
+    });
+
+
 });
